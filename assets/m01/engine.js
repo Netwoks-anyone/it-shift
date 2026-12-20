@@ -25,7 +25,12 @@ function render(){
  const el=$('objectives');el.replaceChildren();rows.forEach(([done,title,desc],i)=>{let item=document.createElement('div');item.className='objective'+(done?' done':'');let b=document.createElement('strong');b.textContent=(done?'✓ ':i===0?'○ ':'□ ')+(i+1)+'. '+title;let small=document.createElement('small');small.textContent=desc;item.append(b,small);el.append(item);});
  }
 
- const count=Number(correct)+Number(verified&&correct);$('fill').style.width=(count*50)+'%';$('progress').setAttribute('aria-valuenow',String(count));$('progress-text').textContent='Обязательные цели: '+count+ ' из 2. Закрыто этапов: '+statuses.filter(Boolean).length+' из '+statuses.length+'. Диагностика: '+(observed?'выполнена':'рекомендуется, не блокирует прохождение')+'.';
+ const count=statuses.filter(Boolean).length;
+ $('fill').style.width=(count/statuses.length*100)+'%';
+ $('progress').setAttribute('aria-valuemax',String(statuses.length));
+ $('progress').setAttribute('aria-valuenow',String(count));
+ $('progress-text').textContent='Закрыто этапов: '+count+' из '+statuses.length+'.'+(observed?'':' Диагностика по желанию.');
+ 
  if(!inv)$('snapshot').hidden=!changed;
 }
 function invalidate(){verified=false;$('result').className='';$('result').textContent='Данные изменены. Проверьте заявку повторно.';if(inv)$('auto-evidence').textContent='Автоматическая проверка ещё не выполнена.';}
