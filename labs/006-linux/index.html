@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT SHIFT · Диагностика Linux-сервера</title><link rel="stylesheet" href="../../assets/m03/style.css"></head>
+<body><main>
+<header><p class="brand">IT SHIFT · NETWORKS GROUP · INC-006</p><h1>Linux-сервер перестал отвечать</h1>
+<p>Проверьте связь с хостом и восстановите ответ веб-службы. Вы работаете в учебной среде.</p>
+<progress id="progress" max="2" value="0" aria-label="Обязательные цели"></progress><p id="objectives"></p><output id="result" aria-live="polite"></output>
+<div class="actions"><button id="check" type="button" class="primary">Проверить заявку</button><button id="reset" type="button">Сбросить практику</button></div></header>
+<div class="workspace"><div>
+<nav aria-label="Разделы практики">
+<button type="button" data-tab="terminal" aria-controls="terminal" aria-selected="true">Терминал</button>
+<button type="button" data-tab="commands" aria-controls="commands" aria-selected="false">Команды</button>
+<button type="button" data-tab="docs" aria-controls="docs" aria-selected="false">Документация</button></nav>
+<section id="terminal" class="card"><h2>Учебный терминал</h2>
+<p>Сначала выберите, откуда хотите выполнить команду. Сеанс на сервере уже открыт.</p>
+<div class="actions" aria-label="Сеансы терминала"><button type="button" data-host="workstation" aria-selected="true">Рабочая станция</button><button type="button" data-host="server" aria-selected="false">Linux-сервер</button></div>
+<div class="terminal"><pre id="output" tabindex="0" aria-label="Вывод терминала"></pre>
+<form id="terminal-form" class="command"><label id="prompt" for="cmd"></label><input id="cmd" aria-label="Команда" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Выполнить</button></form></div>
+<p class="muted">Вводите одну команду за раз без текста приглашения. Стрелки вверх и вниз открывают историю текущего сеанса.</p></section>
+<section id="commands" class="card" hidden><h2>Справочник</h2>
+<dl>
+<dt><code>ping -c 2 &lt;IP&gt;</code></dt><dd>Два ICMP-запроса. Запускайте с рабочей станции. Пример синтаксиса: <code>ping -c 2 192.0.2.20</code>.</dd>
+<dt><code>curl -I http://&lt;IP&gt;</code></dt><dd>Показывает HTTP-заголовки и код ответа. Запускайте с рабочей станции. Пример: <code>curl -I http://192.0.2.20</code>.</dd>
+<dt><code>systemctl status &lt;служба&gt;</code></dt><dd>Статус службы в сеансе сервера. Пример: <code>systemctl status example</code>.</dd>
+<dt><code>journalctl -u &lt;служба&gt; -n 10 --no-pager</code></dt><dd>До десяти последних записей журнала этой службы без постраничного просмотра.</dd>
+<dt><code>sudo systemctl start &lt;служба&gt;</code></dt><dd>Запускает службу с административными правами в учебном сеансе сервера.</dd>
+</dl><p>Замените значения в угловых скобках данными из документации. Примеры с <code>192.0.2.20</code> и <code>example</code> показывают синтаксис.</p></section>
+<section id="docs" class="card" hidden><h2>Паспорт сервера</h2>
+<dl><dt>Хост</dt><dd>WEB-LNX-01 · Linux</dd><dt>IPv4</dt><dd>192.168.20.21</dd>
+<dt>Служба</dt><dd><code>nginx</code></dd><dt>Ожидаемый результат</dt><dd>С рабочей станции сервер отвечает на ICMP, веб-страница возвращает HTTP 200 по <code>http://192.168.20.21/</code>.</dd></dl>
+<p>Для этой заявки разрешён запуск веб-службы в тренажёре. Настройки сети и файлы менять не требуется.</p></section>
+</div><aside class="card"><div class="profile"><img src="../../assets/m02/mentor.png" width="64" height="64" alt="Дмитрий, наставник"><h2>Дмитрий</h2></div>
+<details><summary>Нужна подсказка?</summary><div>С рабочей станции сравните ответ на <code>ping</code> и HTTP. Затем в сеансе сервера проверьте состояние службы. После запуска вернитесь к клиентской проверке.</div></details>
+<details id="snapshot" hidden><summary>Исходное состояние</summary><div><p>С рабочей станции хост отвечал на ICMP, подключение по HTTP отклонялось.</p><pre>nginx.service
+Active: inactive (dead)</pre><p>Журнал: служба остановилась штатно. Кто или что инициировало остановку, из этих записей не видно.</p></div></details></aside></div>
+<footer>Все команды выполняются в браузерной модели. Исходное состояние возвращается при сбросе или перезагрузке.</footer>
+</main><script src="../../assets/m03/linux.js"></script></body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT SHIFT · Анализ сетевого трафика</title><link rel="stylesheet" href="../../assets/m03/style.css"></head>
+<body><main>
+<header><p class="brand">IT SHIFT · NETWORKS GROUP · INC-007</p><h1>Расследование сетевого трафика</h1>
+<p>Прочитайте готовый захват, найдите ответ DNS и проследите попытку установить TCP-соединение с порталом.</p>
+<progress id="progress" max="3" value="0" aria-label="Факты в отчёте"></progress><p id="objectives" aria-live="polite"></p></header>
+<div class="workspace"><div>
+<nav aria-label="Разделы практики">
+<button type="button" data-tab="capture" aria-controls="capture" aria-selected="true">Захват</button>
+<button type="button" data-tab="guide" aria-controls="guide" aria-selected="false">Справочник</button>
+<button type="button" data-tab="docs" aria-controls="docs" aria-selected="false">Документация</button>
+<button type="button" data-tab="report" aria-controls="report" aria-selected="false">Карточка расследования</button>
+</nav>
+<section id="capture" class="card"><h2>Учебный захват</h2>
+<div class="actions" aria-label="Выбор захвата">
+<button type="button" data-trace="incident" aria-selected="true">Инцидент</button>
+<button type="button" data-trace="baseline" aria-selected="false">Контрольный пример</button>
+</div>
+<p id="trace-description"></p>
+<form id="filter-form"><label for="expression">Фильтр отображения</label>
+<div class="filter"><input id="expression" placeholder="Например: dns" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary" type="submit">Применить</button><button type="button" id="clear-filter">Сбросить</button></div></form>
+<output id="filter-state" aria-live="polite"></output>
+<table class="packets"><thead><tr><th scope="col">№</th><th scope="col">Событие</th></tr></thead><tbody id="packets"></tbody></table>
+<h3 style="margin-top:14px">Детали выбранной строки</h3><pre id="packet-detail" aria-live="polite">Выберите событие в списке.</pre></section>
+<section id="guide" class="card" hidden><h2>Справочник фильтров</h2>
+<dl><dt><code>dns</code></dt><dd>Запросы и ответы DNS. В ответе найдите имя и IPv4 в записи A.</dd>
+<dt><code>tcp.port == 443</code></dt><dd>TCP-пакеты с портом 443 в любом из направлений.</dd>
+<dt><code>ip.addr == 192.0.2.20</code></dt><dd>Узлы с таким IP в поле источника или назначения. Адрес здесь для примера.</dd>
+<dt><code>tcp.flags.syn == 1</code></dt><dd>Пакеты с установленным флагом SYN. В выборку входит и SYN-ACK.</dd>
+<dt><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></dt><dd>Только SYN с неустановленным ACK. Для поиска ответа сервера вернитесь к фильтру по порту и адресу.</dd>
+<dt><code>frame.number == 2</code></dt><dd>Показать строку с указанным номером.</dd></dl>
+<p>Тренажёр поддерживает эти выражения, <code>tcp</code>, <code>udp</code>, <code>icmp</code> и оператор «и» <code>&amp;&amp;</code>. Сброс фильтра возвращает все строки. Номера исходных кадров сохраняются.</p></section>
+<section id="docs" class="card" hidden><h2>Паспорт захвата</h2>
+<dl><dt>Точка наблюдения</dt><dd>Сетевая карта рабочей станции WS-025. В захвате есть другой трафик этой станции.</dd>
+<dt>Клиент</dt><dd>192.168.10.25</dd><dt>Корпоративный DNS</dt><dd>192.168.20.53</dd>
+<dt>Портал</dt><dd>portal.networks.local · 192.168.20.10 · TCP 443</dd>
+<dt>Инцидент и контроль</dt><dd>Это два разных учебных фрагмента. Номера строк в отчёте относятся только к «Инциденту».</dd></dl>
+<p>Запись ограничена по времени и сделана в одной точке. По ней можно описать видимый обмен, но нельзя точно указать, где потерялся ответ.</p></section>
+<section id="report" class="card" hidden><h2>Карточка расследования</h2>
+<p>Сверяйтесь с номерами в захвате «Инцидент». Заполните карточку и проверьте вывод.</p>
+<form id="report-form">
+<label for="dns-frame">Кадр с DNS-ответом для портала<input id="dns-frame" inputmode="numeric" pattern="[0-9]+" required placeholder="Номер кадра"></label>
+<label for="last-syn">Последний SYN клиента к порталу<input id="last-syn" inputmode="numeric" pattern="[0-9]+" required placeholder="Номер кадра"></label>
+<label for="conclusion">Вывод о TCP
+<select id="conclusion" required>
+<option value="">Выберите вывод</option><option value="dns">DNS не вернул адрес портала.</option>
+<option value="no-reply">В этом захвате видны повторные SYN к порталу, но ответа сервера не видно.</option>
+<option value="https">TCP-соединение установлено, а сервер приложения вернул ошибку HTTPS.</option>
+<option value="firewall">Захват точно указывает, какое устройство заблокировало соединение.</option>
+</select></label>
+<div class="actions"><button type="submit" class="primary">Проверить карточку</button><button type="button" id="reset-report">Очистить карточку</button></div>
+<output id="report-state" aria-live="polite"></output></form></section>
+</div><aside class="card"><div class="profile"><img src="../../assets/m02/mentor.png" width="64" height="64" alt="Дмитрий, наставник"><h2>Дмитрий</h2></div>
+<details><summary>Нужна подсказка?</summary><div>Начните с <code>dns</code>. Нажмите на строку ответа и найдите запись A. Сбросьте фильтр и ограничьте выборку адресом портала и портом 443. Сравните с контрольным примером.</div></details>
+</aside></div>
+<footer>Это интерактивный учебный захват в браузере. Сетевой трафик вашего устройства не записывается.</footer>
+</main><script src="../../assets/m03/traffic.js"></script></body></html>
