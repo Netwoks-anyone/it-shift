@@ -8,6 +8,54 @@ const sessions = {
 let host = 'workstation';
 let active = false;
 let confirmed = false;
+let observed = {ping: false, http: false, status: false, journal: false};
+const stages = [
+    {id: 'stage-network', done: () => observed.ping && observed.http},
+    {id: 'stage-service', done: () => observed.status && observed.journal},
+    {id: 'stage-start', done: () => active},
+    {id: 'stage-verify', done: () => confirmed}
+];
+
+function setResult(text, success = false) {
+    const result = byId('result');
+    result.textContent = text;
+    result.className = success ? 'ok' : '';
+}
+
+function renderRoute() {
+    const progress = byId('progress');
+    const objectives = byId('objectives');
+    if (!byId('route')) {
+        progress.value = Number(active) + Number(confirmed);
+        objectives.textContent = 'Обязательные цели: ' + progress.value + ' из 2. Служба: ' +
+            (active ? 'запущена' : 'остановлена') + '. Ответ HTTP с рабочей станции: ' +
+            (confirmed ? 'подтверждён.' : 'ожидает проверки.');
+        return;
+    }
+    const closed = stages.filter(stage => stage.done()).length;
+    progress.value = closed;
+    objectives.textContent = 'Закрыто этапов: ' + closed + ' из ' + stages.length + '.';
+    let newlyClosed = false;
+    for (const stage of stages) {
+        const block = byId(stage.id);
+        const done = stage.done();
+        const wasDone = block.dataset.done === 'true';
+        if (done && !wasDone) {
+            block.open = false;
+            newlyClosed = true;
+        }
+        block.dataset.done = String(done);
+        block.querySelector('summary small').textContent = done ? '✓ Закрыт' : 'Открыт';
+    }
+    if (newlyClosed && closed < stages.length) {
+        byId(stages.find(stage => !stage.done()).id).open = true;
+    }
+    byId('network-status').textContent = 'Ответ ICMP: ' + (observed.ping ? 'получен' : 'ожидает проверки') +
+        ' · HTTP-запрос: ' + (observed.http ? 'выполнен' : 'ожидает проверки');
+    byId('service-status').textContent = 'Статус службы: ' + (observed.status ? 'проверен' : 'ожидает проверки') +
+        ' · Журнал: ' + (observed.journal ? 'прочитан' : 'ожидает проверки');
+    if (closed === stages.length) setResult('Заявка закрыта. Все этапы пройдены, HTTP 200 подтверждён.', true);
+}
 
 function render() {
     const session = sessions[host];
@@ -16,9 +64,7 @@ function render() {
     output.textContent = session.lines.join('\n');
     output.scrollTop = output.scrollHeight;
     byId('snapshot').hidden = !active;
-    byId('progress').value = Number(active) + Number(confirmed);
-    byId('objectives').textContent = 'Обязательные цели: ' + byId('progress').value + ' из 2. Служба: ' +
-        (active ? 'запущена' : 'остановлена') + '. Ответ HTTP с рабочей станции: ' + (confirmed ? 'подтверждён.' : 'ожидает проверки.');
+    renderRoute();
 }
 
 function headers() {
@@ -33,10 +79,16 @@ function execute(command) {
     }
     if (host === 'workstation') {
         if (command === 'ping -c 2 ' + ip) {
+            observed.ping = true;
             return 'PING ' + ip + ' · 2 попытки\n64 bytes from ' + ip + ': icmp_seq=1 ttl=63 time=1.2 ms\n' +
                 '64 bytes from ' + ip + ': icmp_seq=2 ttl=63 time=1.1 ms\n2 packets transmitted, 2 received';
         }
         if (command === 'curl -I http://' + ip || command === 'curl -I http://' + ip + '/') {
+            observed.http = true;
+            if (active && byId('route')) {
+                confirmed = true;
+                setResult('HTTP 200 подтверждён. Сверьте оставшиеся этапы маршрута.', true);
+            }
             return headers();
         }
         if (/^(sudo |systemctl |journalctl )/.test(command)) {
@@ -44,16 +96,18 @@ function execute(command) {
         }
     } else {
         if (/^systemctl status nginx(?:\.service)?(?: --no-pager)?$/.test(command)) {
+            observed.status = true;
             return '● nginx.service — Учебная веб-служба\n   Active: ' + (active ? 'active (running)' : 'inactive (dead)');
         }
         if (/^journalctl -u nginx(?:\.service)?(?: -n 10)?(?: --no-pager)?$/.test(command)) {
+            observed.journal = true;
             const stopped = '13:44:10 systemd[1]: Stopping nginx.service...\n13:44:10 systemd[1]: nginx.service: Deactivated successfully.\n13:44:10 systemd[1]: Stopped nginx.service.';
             return active ? stopped + '\n14:02:21 systemd[1]: Started nginx.service.' : stopped;
         }
         if (/^sudo systemctl start nginx(?:\.service)?$/.test(command)) {
             if (!active) {
                 active = true;
-                byId('result').textContent = 'Служба запущена. Проверьте HTTP с рабочей станции.';
+                setResult('Служба запущена. Проверьте HTTP с рабочей станции.');
             }
             return '';
         }
@@ -103,23 +157,31 @@ byId('cmd').addEventListener('keydown', event => {
 });
 
 byId('check').addEventListener('click', () => {
-    confirmed = headers().startsWith('HTTP/1.1 200');
-    byId('result').className = confirmed ? 'ok' : '';
-    byId('result').textContent = confirmed ? 'Заявка закрыта. Служба запущена, HTTP 200 подтверждён с рабочей станции.'
-        : 'HTTP ещё не отвечает. Проверьте состояние веб-службы на сервере.';
+    confirmed = active;
+    if (!confirmed) {
+        setResult('HTTP ещё не отвечает. Проверьте состояние веб-службы на сервере.');
+    } else if (byId('route')) {
+        setResult('HTTP 200 подтверждён. Сверьте оставшиеся этапы маршрута.', true);
+    } else {
+        setResult('Заявка закрыта. Служба запущена, HTTP 200 подтверждён с рабочей станции.', true);
+    }
     render();
 });
 
 byId('reset').addEventListener('click', () => {
     active = false;
     confirmed = false;
+    observed = {ping: false, http: false, status: false, journal: false};
+    for (const [index, stage] of stages.entries()) {
+        const block = byId(stage.id);
+        if (block) block.open = index === 0;
+    }
     Object.values(sessions).forEach(session => {
         session.lines.length = 0;
         session.history.length = 0;
         session.cursor = 0;
     });
-    byId('result').textContent = '';
-    byId('result').className = '';
+    setResult('');
     document.querySelector('[data-tab="terminal"]').click();
     document.querySelector('[data-host="workstation"]').click();
     render();

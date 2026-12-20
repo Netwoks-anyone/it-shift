@@ -3,6 +3,16 @@
 <title>IT SHIFT · Диагностика Linux-сервера</title><link rel="stylesheet" href="../../assets/m03/style.css">
 <style>
     .workspace { align-items: start; }
+    .route { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+    .route details { border: 1px solid #b9d1df; border-radius: 8px; background: #f7fbfd; overflow-wrap: anywhere; }
+    .route summary { padding: 9px 10px; min-height: 44px; font-weight: 650; }
+    .route summary small { display: block; color: #405c6e; font-weight: 400; }
+    .route details > div { margin: 0; padding: 0 10px 9px; }
+    .route details[data-done="true"] { border-color: #69a58e; background: #e6f4ee; }
+    .route details[data-done="true"] small { color: #146b4e; }
+    @media (max-width: 650px) {
+        .route { grid-template-columns: 1fr; }
+    }
     .terminal .command { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; }
     .terminal .command label { margin: 0; font: 14px/1.5 Consolas, ui-monospace, monospace; }
     .terminal .command input, .terminal .command button { min-height: 44px; }
@@ -19,7 +29,22 @@
 <body><main>
 <header><p class="brand">IT SHIFT · NETWORKS GROUP · INC-006</p><h1>Linux-сервер перестал отвечать</h1>
 <p>Проверьте связь с хостом и восстановите ответ веб-службы. Вы работаете в учебной среде.</p>
-<progress id="progress" max="2" value="0" aria-label="Обязательные цели"></progress><p id="objectives"></p><output id="result" aria-live="polite"></output>
+<h2>Ваш маршрут</h2>
+<progress id="progress" max="4" value="0" aria-label="Закрытые этапы"></progress>
+<p id="objectives" aria-live="polite"></p>
+<div id="route" class="route">
+<details id="stage-network" open><summary>1. Проверить сеть и HTTP <small>Открыт</small></summary><div>
+<p>Выберите «Рабочая станция». Возьмите IP сервера из паспорта, проверьте связь через <code>ping</code> и выполните <code>curl -I</code>. Сравните результаты.</p>
+<output id="network-status"></output></div></details>
+<details id="stage-service"><summary>2. Проверить службу и журнал <small>Открыт</small></summary><div>
+<p>Переключитесь на «Linux-сервер». Используйте <code>systemctl status</code> и <code>journalctl</code> для службы из паспорта. Полный синтаксис есть в «Командах».</p>
+<output id="service-status"></output></div></details>
+<details id="stage-start"><summary>3. Запустить веб-службу <small>Открыт</small></summary><div>
+<p>Если служба остановлена, воспользуйтесь командой запуска с <code>sudo</code> из справочника в сеансе сервера.</p></div></details>
+<details id="stage-verify"><summary>4. Подтвердить ответ HTTP <small>Открыт</small></summary><div>
+<p>После запуска вернитесь к рабочей станции. Повторите <code>curl -I</code> и дождитесь <code>HTTP 200</code> или нажмите «Проверить заявку» для автоматической проверки.</p></div></details>
+</div>
+<output id="result" aria-live="polite"></output>
 <div class="actions"><button id="check" type="button" class="primary">Проверить заявку</button><button id="reset" type="button">Сбросить практику</button></div></header>
 <div class="workspace"><div>
 <nav aria-label="Разделы практики">
@@ -53,4 +78,4 @@
 <details id="snapshot" hidden><summary>Исходное состояние</summary><div><p>С рабочей станции хост отвечал на ICMP, подключение по HTTP отклонялось.</p><pre>nginx.service
 Active: inactive (dead)</pre><p>Журнал: служба остановилась штатно. Кто или что инициировало остановку, из этих записей не видно.</p></div></details></aside></div>
 <footer>Все команды выполняются в браузерной модели. Исходное состояние возвращается при сбросе или перезагрузке.</footer>
-</main><script src="../../assets/m03/linux.js"></script></body></html>
+</main><script src="../../assets/m03/linux.js?v=stages"></script></body></html>
