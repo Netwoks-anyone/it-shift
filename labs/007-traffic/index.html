@@ -3,31 +3,34 @@
 <title>IT SHIFT · Анализ сетевого трафика</title><link rel="stylesheet" href="../../assets/m03/style.css">
 <style>
     .workspace { align-items: start; }
-    .route-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0; list-style: none; }
-    .route-stage { width: 100%; height: 100%; min-height: 44px; text-align: left; }
-    .route-stage small, .report-stage summary small { display: block; color: #405c6e; }
     .report-stage { margin: 10px 0; border: 1px solid #c5dce9; border-radius: 9px; background: #f4f9fc; }
     .report-stage summary { min-height: 44px; padding: 10px; font-weight: 650; }
     .report-stage summary small { font-weight: 400; }
     .report-stage > div { margin: 0; padding: 0 10px 10px; }
-    .route-stage[data-state="done"], .report-stage[data-state="done"] { border-color: #69a58e; background: #e6f4ee; }
-    .route-stage[data-state="done"] small, .report-stage[data-state="done"] summary small { color: #146b4e; }
+.report-stage[data-state="done"] { border-color: #69a58e; background: #e6f4ee; }
+    .report-stage[data-state="done"] summary small { color: #146b4e; }
     #report-form select, #report-form input { min-height: 44px; }
-    @media (max-width: 650px) {
-        .route-list { grid-template-columns: 1fr; }
-    }
-</style></head>
+</style><link rel="stylesheet" href="../../assets/shared/route.css"></head>
 <body><main>
 <header><p class="brand">IT SHIFT · NETWORKS GROUP · INC-007</p><h1>Расследование сетевого трафика</h1>
 <p>Прочитайте готовый захват, найдите ответ DNS и проследите попытку установить TCP-соединение с порталом.</p>
 <h2>Ваш маршрут</h2>
 <progress id="progress" max="3" value="0" aria-label="Закрытые этапы"></progress>
 <p id="objectives" aria-live="polite"></p>
-<ol class="route-list" aria-label="Этапы расследования">
-<li><button type="button" class="route-stage" data-open-stage="dns"><strong>1. Найти ответ DNS</strong><small>Ожидает проверки</small></button></li>
-<li><button type="button" class="route-stage" data-open-stage="tcp"><strong>2. Проверить попытку TCP</strong><small>Ожидает проверки</small></button></li>
-<li><button type="button" class="route-stage" data-open-stage="conclusion"><strong>3. Сделать вывод</strong><small>Ожидает проверки</small></button></li>
-</ol></header>
+<div id="route" class="practice-route">
+<details><summary>1. Найти ответ DNS <small>Открыт</small></summary><div>
+Откройте захват «Инцидент», примените фильтр <code>dns</code> и найдите ответ для портала.
+<button type="button" data-open-stage="dns">Открыть проверку DNS</button>
+</div></details>
+<details><summary>2. Проверить попытку TCP <small>Открыт</small></summary><div>
+Отберите обмен с порталом по IP и порту. Сравните повторные SYN с контрольным примером.
+<button type="button" data-open-stage="tcp">Открыть проверку TCP</button>
+</div></details>
+<details><summary>3. Сделать вывод <small>Открыт</small></summary><div>
+Выберите вывод, который следует из записи, и проверьте его в карточке.
+<button type="button" data-open-stage="conclusion">Открыть проверку вывода</button>
+</div></details>
+</div></header>
 <div class="workspace"><div>
 <nav aria-label="Разделы практики">
 <button type="button" data-tab="capture" aria-controls="capture" aria-selected="true">Захват</button>
@@ -96,4 +99,4 @@
 <details><summary>Нужна подсказка?</summary><div>Начните с <code>dns</code>. Нажмите на строку ответа и найдите запись A. Сбросьте фильтр и ограничьте выборку адресом портала и портом 443. Сравните с контрольным примером.</div></details>
 </aside></div>
 <footer>Это интерактивный учебный захват в браузере. Сетевой трафик вашего устройства не записывается.</footer>
-</main><script src="../../assets/m03/traffic.js?v=stages"></script></body></html>
+</main><script src="../../assets/shared/route.js"></script><script src="../../assets/m03/traffic.js?v=route"></script></body></html>

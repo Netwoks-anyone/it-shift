@@ -3,21 +3,6 @@
 <title>IT SHIFT · Диагностика Linux-сервера</title><link rel="stylesheet" href="../../assets/m03/style.css">
 <style>
     .workspace { align-items: start; }
-    .route { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
-    .route details { border: 1px solid #b9d1df; border-radius: 8px; background: #f7fbfd; overflow-wrap: anywhere; }
-    .route summary { padding: 9px 10px; min-height: 44px; font-weight: 650; }
-    .route summary small { display: block; color: #405c6e; font-weight: 400; }
-    .route details > div { margin: 0; padding: 0 10px 9px; }
-    .route details[data-done="true"] { border-color: #69a58e; background: #e6f4ee; }
-    .route details[data-done="true"] small { color: #146b4e; }
-    @media (max-width: 650px) {
-        .route { grid-template-columns: 1fr; }
-    }
-    .terminal .command { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; }
-    .terminal .command label { margin: 0; font: 14px/1.5 Consolas, ui-monospace, monospace; }
-    .terminal .command input, .terminal .command button { min-height: 44px; }
-    .terminal .command button { border-color: #83b9cc; }
-    .terminal .command input::placeholder { color: #536d80; opacity: 1; }
     @media (max-width: 600px) {
         .terminal .command { grid-template-columns: minmax(0, 1fr) max-content; }
         .terminal .command label { grid-column: 1 / -1; }
@@ -25,14 +10,14 @@
     @media (max-width: 340px) {
         .terminal .command { grid-template-columns: minmax(0, 1fr); }
     }
-</style></head>
+</style><link rel="stylesheet" href="../../assets/shared/route.css"></head>
 <body><main>
 <header><p class="brand">IT SHIFT · NETWORKS GROUP · INC-006</p><h1>Linux-сервер перестал отвечать</h1>
 <p>Проверьте связь с хостом и восстановите ответ веб-службы. Вы работаете в учебной среде.</p>
 <h2>Ваш маршрут</h2>
 <progress id="progress" max="4" value="0" aria-label="Закрытые этапы"></progress>
 <p id="objectives" aria-live="polite"></p>
-<div id="route" class="route">
+<div id="route" class="practice-route">
 <details id="stage-network" open><summary>1. Проверить сеть и HTTP <small>Открыт</small></summary><div>
 <p>Выберите «Рабочая станция». Возьмите IP сервера из паспорта, проверьте связь через <code>ping</code> и выполните <code>curl -I</code>. Сравните результаты.</p>
 <output id="network-status"></output></div></details>
@@ -63,8 +48,8 @@
 <p class="muted">Вводите одну команду за раз без текста приглашения. Стрелки вверх и вниз открывают историю текущего сеанса.</p></section>
 <section id="commands" class="card" hidden><h2>Справочник</h2>
 <dl>
-<dt><code>ping -c 2 &lt;IP&gt;</code></dt><dd>Два ICMP-запроса. Запускайте с рабочей станции. Пример синтаксиса: <code>ping -c 2 192.0.2.20</code>.</dd>
-<dt><code>curl -I http://&lt;IP&gt;</code></dt><dd>Показывает HTTP-заголовки и код ответа. Запускайте с рабочей станции. Пример: <code>curl -I http://192.0.2.20</code>.</dd>
+<dt><code>ping &lt;IP&gt;</code> или <code>ping -c 2 &lt;IP&gt;</code></dt><dd>Проверяет связь. Без <code>-c</code> тренажёр показывает четыре запроса и останавливается. На Linux без ограничения счётчика <code>ping</code> обычно нужно остановить через Ctrl+C. Для заявки используйте адрес из паспорта.</dd>
+<dt><code>curl http://&lt;IP&gt;</code> или <code>curl -I http://&lt;IP&gt;</code></dt><dd>Первая команда запрашивает страницу. <code>-I</code> или <code>--head</code> показывает только заголовки и код ответа. Для закрытия заявки проверяйте HTTP с рабочей станции.</dd>
 <dt><code>systemctl status &lt;служба&gt;</code></dt><dd>Статус службы в сеансе сервера. Пример: <code>systemctl status example</code>.</dd>
 <dt><code>journalctl -u &lt;служба&gt; -n 10 --no-pager</code></dt><dd>До десяти последних записей журнала этой службы без постраничного просмотра.</dd>
 <dt><code>sudo systemctl start &lt;служба&gt;</code></dt><dd>Запускает службу с административными правами в учебном сеансе сервера.</dd>
@@ -78,4 +63,4 @@
 <details id="snapshot" hidden><summary>Исходное состояние</summary><div><p>С рабочей станции хост отвечал на ICMP, подключение по HTTP отклонялось.</p><pre>nginx.service
 Active: inactive (dead)</pre><p>Журнал: служба остановилась штатно. Кто или что инициировало остановку, из этих записей не видно.</p></div></details></aside></div>
 <footer>Все команды выполняются в браузерной модели. Исходное состояние возвращается при сбросе или перезагрузке.</footer>
-</main><script src="../../assets/m03/linux.js?v=stages"></script></body></html>
+</main><script src="../../assets/shared/route.js"></script><script src="../../assets/m03/linux.js?v=route"></script></body></html>

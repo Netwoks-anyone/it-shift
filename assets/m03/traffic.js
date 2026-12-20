@@ -130,9 +130,11 @@ const stages = [
     {key: 'conclusion', input: 'conclusion', expected: 'no-reply', hint: 'Выберите вывод, подтверждённый захватом в этой точке записи.'}
 ];
 const stageStatus = new Map();
+const route = byId('route') && window.ITShiftRoute?.mount(byId('route'));
 const stageLabels = {pending: 'Ожидает проверки', retry: 'Нужна проверка', done: '✓ Закрыт'};
 
 function renderProgress() {
+    route?.update(stages.map(stage => stageStatus.get(stage.key)));
     const count = stages.filter(stage => stageStatus.get(stage.key) === 'done').length;
     byId('progress').value = count;
     byId('objectives').textContent = 'Закрыто этапов: ' + count + ' из ' + stages.length + '.';
@@ -147,16 +149,17 @@ function renderProgress() {
 function updateStage(stage, status) {
     stageStatus.set(stage.key, status);
     const block = byId('stage-' + stage.key);
-    const route = document.querySelector('[data-open-stage="' + stage.key + '"]');
+    const routeButton = document.querySelector('[data-open-stage="' + stage.key + '"]');
     if (block) {
         block.dataset.state = status;
         block.querySelector('summary small').textContent = stageLabels[status];
         block.open = status !== 'done';
         byId('feedback-' + stage.key).textContent = status === 'retry' ? stage.hint : '';
     }
-    if (route) {
-        route.dataset.state = status;
-        route.querySelector('small').textContent = stageLabels[status];
+    const oldLabel = routeButton?.querySelector('small');
+    if (oldLabel) {
+        routeButton.dataset.state = status;
+        oldLabel.textContent = stageLabels[status];
     }
 }
 
@@ -193,6 +196,7 @@ byId('report-form').addEventListener('submit', event => {
 });
 byId('reset-report').addEventListener('click', () => {
     byId('report-form').reset();
+    route?.reset();
     stages.forEach(stage => updateStage(stage, 'pending'));
     renderProgress();
 });

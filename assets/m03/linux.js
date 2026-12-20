@@ -1,6 +1,7 @@
 'use strict';
 const byId = id => document.getElementById(id);
 const ip = '192.168.20.21';
+const clientIP = '192.168.10.45';
 const sessions = {
     workstation: {prompt: 'trainee@ws-045:~$', lines: [], history: [], cursor: 0},
     server: {prompt: 'trainee@web-lnx-01:~$', lines: [], history: [], cursor: 0}
@@ -15,6 +16,8 @@ const stages = [
     {id: 'stage-start', done: () => active},
     {id: 'stage-verify', done: () => confirmed}
 ];
+
+const route = byId('route') && window.ITShiftRoute?.mount(byId('route'));
 
 function setResult(text, success = false) {
     const result = byId('result');
@@ -35,20 +38,23 @@ function renderRoute() {
     const closed = stages.filter(stage => stage.done()).length;
     progress.value = closed;
     objectives.textContent = 'Закрыто этапов: ' + closed + ' из ' + stages.length + '.';
-    let newlyClosed = false;
-    for (const stage of stages) {
-        const block = byId(stage.id);
-        const done = stage.done();
-        const wasDone = block.dataset.done === 'true';
-        if (done && !wasDone) {
-            block.open = false;
-            newlyClosed = true;
+    if (route) route.update(stages.map(stage => stage.done()));
+    else {
+        let newlyClosed = false;
+        for (const stage of stages) {
+            const block = byId(stage.id);
+            const done = stage.done();
+            const wasDone = block.dataset.done === 'true';
+            if (done && !wasDone) {
+                block.open = false;
+                newlyClosed = true;
+            }
+            block.dataset.done = String(done);
+            block.querySelector('summary small').textContent = done ? '✓ Закрыт' : 'Открыт';
         }
-        block.dataset.done = String(done);
-        block.querySelector('summary small').textContent = done ? '✓ Закрыт' : 'Открыт';
-    }
-    if (newlyClosed && closed < stages.length) {
-        byId(stages.find(stage => !stage.done()).id).open = true;
+        if (newlyClosed && closed < stages.length) {
+            byId(stages.find(stage => !stage.done()).id).open = true;
+        }
     }
     byId('network-status').textContent = 'Ответ ICMP: ' + (observed.ping ? 'получен' : 'ожидает проверки') +
         ' · HTTP-запрос: ' + (observed.http ? 'выполнен' : 'ожидает проверки');
@@ -77,20 +83,36 @@ function execute(command) {
         sessions[host].lines.length = 0;
         return '';
     }
-    if (host === 'workstation') {
-        if (command === 'ping -c 2 ' + ip) {
-            observed.ping = true;
-            return 'PING ' + ip + ' · 2 попытки\n64 bytes from ' + ip + ': icmp_seq=1 ttl=63 time=1.2 ms\n' +
-                '64 bytes from ' + ip + ': icmp_seq=2 ttl=63 time=1.1 ms\n2 packets transmitted, 2 received';
-        }
-        if (command === 'curl -I http://' + ip || command === 'curl -I http://' + ip + '/') {
+    if (command === 'help') return 'Откройте «Команды». Например: ping <IP>, curl -I http://<IP>, systemctl status <служба>.';
+    if (command === 'hostname') return host === 'workstation' ? 'ws-045' : 'web-lnx-01';
+    if (command === 'whoami') return 'trainee';
+    const ping = /^ping (?:-c ?([1-9]|10) )?((?:\d{1,3}\.){3}\d{1,3})(?: -c ?([1-9]|10))?$/.exec(command);
+    if (ping && !(ping[1] && ping[3]) && ping[2].split('.').every(part => Number(part) <= 255)) {
+        const destination = ping[2];
+        const count = Number(ping[1] || ping[3] || 4);
+        const reachable = [ip, clientIP].includes(destination);
+        if (host === 'workstation' && destination === ip) observed.ping = reachable;
+        const replies = reachable ? Array.from({length: count}, (_, i) =>
+            '64 bytes from ' + destination + ': icmp_seq=' + (i + 1) + ' ttl=63 time=1.2 ms') : [];
+        return ['PING ' + destination + ' · ' + count + ' попытки', ...replies,
+            count + ' packets transmitted, ' + (reachable ? count : 0) + ' received'].join('\n');
+    }
+    if (/^ping(?: |$)/.test(command)) return 'Используйте ping <IP> или ping -c <число от 1 до 10> <IP>. IP указан в паспорте.';
+    const curl = /^curl (?:(-I|--head|-i|--include) )?(?:http:\/\/)?([^ /]+)\/?$/.exec(command);
+    if (curl) {
+        if (curl[2] !== ip) return 'Учебная веб-страница находится по IPv4 из паспорта сервера.';
+        if (host === 'workstation') {
             observed.http = true;
             if (active && byId('route')) {
                 confirmed = true;
                 setResult('HTTP 200 подтверждён. Сверьте оставшиеся этапы маршрута.', true);
             }
-            return headers();
         }
+        if (!active || curl[1] === '-I' || curl[1] === '--head') return headers();
+        const body = '<html><body>База знаний NETWORKS GROUP</body></html>';
+        return curl[1] ? headers() + '\n\n' + body : body;
+    }
+    if (host === 'workstation') {
         if (/^(sudo |systemctl |journalctl )/.test(command)) {
             return 'Эта команда относится к серверу. Выберите сеанс «Linux-сервер».';
         }
@@ -172,9 +194,12 @@ byId('reset').addEventListener('click', () => {
     active = false;
     confirmed = false;
     observed = {ping: false, http: false, status: false, journal: false};
-    for (const [index, stage] of stages.entries()) {
-        const block = byId(stage.id);
-        if (block) block.open = index === 0;
+    if (route) route.reset();
+    else {
+        for (const [index, stage] of stages.entries()) {
+            const block = byId(stage.id);
+            if (block) block.open = index === 0;
+        }
     }
     Object.values(sessions).forEach(session => {
         session.lines.length = 0;
