@@ -124,35 +124,78 @@ byId('clear-filter').addEventListener('click', () => {
     render();
 });
 
-function setProgress(count) {
+const stages = [
+    {key: 'dns', input: 'dns-frame', expected: 2, hint: 'Откройте DNS-ответ для имени портала и сверьте номер кадра.'},
+    {key: 'tcp', input: 'last-syn', expected: 12, hint: 'Найдите последний SYN именно к порталу в захвате «Инцидент».'},
+    {key: 'conclusion', input: 'conclusion', expected: 'no-reply', hint: 'Выберите вывод, подтверждённый захватом в этой точке записи.'}
+];
+const stageStatus = new Map();
+const stageLabels = {pending: 'Ожидает проверки', retry: 'Нужна проверка', done: '✓ Закрыт'};
+
+function renderProgress() {
+    const count = stages.filter(stage => stageStatus.get(stage.key) === 'done').length;
     byId('progress').value = count;
-    byId('objectives').textContent = 'Подтверждено фактов: ' + count + ' из 3.';
+    byId('objectives').textContent = 'Закрыто этапов: ' + count + ' из ' + stages.length + '.';
+    const closed = count === stages.length;
+    byId('report-state').className = closed ? 'ok' : '';
+    const retry = stages.filter(stage => stageStatus.get(stage.key) === 'retry');
+    byId('report-state').textContent = closed ? 'Заявка закрыта. Все три этапа пройдены.'
+        : byId('stage-dns') && retry.length ? 'Сверьтесь с подсказками в открытых этапах.'
+        : retry.map(stage => stage.hint).join(' ');
 }
+
+function updateStage(stage, status) {
+    stageStatus.set(stage.key, status);
+    const block = byId('stage-' + stage.key);
+    const route = document.querySelector('[data-open-stage="' + stage.key + '"]');
+    if (block) {
+        block.dataset.state = status;
+        block.querySelector('summary small').textContent = stageLabels[status];
+        block.open = status !== 'done';
+        byId('feedback-' + stage.key).textContent = status === 'retry' ? stage.hint : '';
+    }
+    if (route) {
+        route.dataset.state = status;
+        route.querySelector('small').textContent = stageLabels[status];
+    }
+}
+
+function verifyStage(stage) {
+    const field = byId(stage.input);
+    const answer = typeof stage.expected === 'number' ? Number(field.value) : field.value;
+    updateStage(stage, field.validity.valid && answer === stage.expected ? 'done' : 'retry');
+}
+
+for (const stage of stages) {
+    updateStage(stage, 'pending');
+    const block = byId('stage-' + stage.key);
+    const check = document.querySelector('[data-check-stage="' + stage.key + '"]');
+    check?.addEventListener('click', () => {
+        verifyStage(stage);
+        renderProgress();
+        if (stageStatus.get(stage.key) === 'done') block.querySelector('summary').focus({preventScroll: true});
+    });
+    document.querySelector('[data-open-stage="' + stage.key + '"]')?.addEventListener('click', () => {
+        document.querySelector('[data-tab="report"]').click();
+        block.open = true;
+        block.querySelector('summary').focus();
+    });
+    byId(stage.input).addEventListener('input', () => {
+        updateStage(stage, 'pending');
+        renderProgress();
+    });
+}
+
 byId('report-form').addEventListener('submit', event => {
     event.preventDefault();
-    const dnsCorrect = Number(byId('dns-frame').value) === 2;
-    const synCorrect = Number(byId('last-syn').value) === 12;
-    const conclusionCorrect = byId('conclusion').value === 'no-reply';
-    const count = Number(dnsCorrect) + Number(synCorrect) + Number(conclusionCorrect);
-    setProgress(count);
-    byId('report-state').className = count === 3 ? 'ok' : '';
-    byId('report-state').textContent = count === 3 ?
-        'Заявка закрыта. DNS-ответ найден, попытка TCP описана корректно.' : [
-            dnsCorrect ? '' : 'Сверьте ответ DNS по имени портала.',
-            synCorrect ? '' : 'Найдите последний SYN именно к порталу в захвате «Инцидент».',
-            conclusionCorrect ? '' : 'Ограничьте вывод тем, что видно в этой точке записи.'
-        ].filter(Boolean).join(' ');
+    stages.forEach(verifyStage);
+    renderProgress();
 });
-function clearProgress() {
-    byId('report-state').textContent = '';
-    byId('report-state').className = '';
-    setProgress(0);
-}
-byId('report-form').addEventListener('input', clearProgress);
 byId('reset-report').addEventListener('click', () => {
     byId('report-form').reset();
-    clearProgress();
+    stages.forEach(stage => updateStage(stage, 'pending'));
+    renderProgress();
 });
-setProgress(0);
+renderProgress();
 render();
 

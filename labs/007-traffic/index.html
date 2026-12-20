@@ -1,10 +1,33 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IT SHIFT · Анализ сетевого трафика</title><link rel="stylesheet" href="../../assets/m03/style.css"></head>
+<title>IT SHIFT · Анализ сетевого трафика</title><link rel="stylesheet" href="../../assets/m03/style.css">
+<style>
+    .workspace { align-items: start; }
+    .route-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0; list-style: none; }
+    .route-stage { width: 100%; height: 100%; min-height: 44px; text-align: left; }
+    .route-stage small, .report-stage summary small { display: block; color: #405c6e; }
+    .report-stage { margin: 10px 0; border: 1px solid #c5dce9; border-radius: 9px; background: #f4f9fc; }
+    .report-stage summary { min-height: 44px; padding: 10px; font-weight: 650; }
+    .report-stage summary small { font-weight: 400; }
+    .report-stage > div { margin: 0; padding: 0 10px 10px; }
+    .route-stage[data-state="done"], .report-stage[data-state="done"] { border-color: #69a58e; background: #e6f4ee; }
+    .route-stage[data-state="done"] small, .report-stage[data-state="done"] summary small { color: #146b4e; }
+    #report-form select, #report-form input { min-height: 44px; }
+    @media (max-width: 650px) {
+        .route-list { grid-template-columns: 1fr; }
+    }
+</style></head>
 <body><main>
 <header><p class="brand">IT SHIFT · NETWORKS GROUP · INC-007</p><h1>Расследование сетевого трафика</h1>
 <p>Прочитайте готовый захват, найдите ответ DNS и проследите попытку установить TCP-соединение с порталом.</p>
-<progress id="progress" max="3" value="0" aria-label="Факты в отчёте"></progress><p id="objectives" aria-live="polite"></p></header>
+<h2>Ваш маршрут</h2>
+<progress id="progress" max="3" value="0" aria-label="Закрытые этапы"></progress>
+<p id="objectives" aria-live="polite"></p>
+<ol class="route-list" aria-label="Этапы расследования">
+<li><button type="button" class="route-stage" data-open-stage="dns"><strong>1. Найти ответ DNS</strong><small>Ожидает проверки</small></button></li>
+<li><button type="button" class="route-stage" data-open-stage="tcp"><strong>2. Проверить попытку TCP</strong><small>Ожидает проверки</small></button></li>
+<li><button type="button" class="route-stage" data-open-stage="conclusion"><strong>3. Сделать вывод</strong><small>Ожидает проверки</small></button></li>
+</ol></header>
 <div class="workspace"><div>
 <nav aria-label="Разделы практики">
 <button type="button" data-tab="capture" aria-controls="capture" aria-selected="true">Захват</button>
@@ -26,7 +49,7 @@
 <section id="guide" class="card" hidden><h2>Справочник фильтров</h2>
 <dl><dt><code>dns</code></dt><dd>Запросы и ответы DNS. В ответе найдите имя и IPv4 в записи A.</dd>
 <dt><code>tcp.port == 443</code></dt><dd>TCP-пакеты с портом 443 в любом из направлений.</dd>
-<dt><code>ip.addr == 192.0.2.20</code></dt><dd>Узлы с таким IP в поле источника или назначения. Адрес здесь для примера.</dd>
+<dt><code>ip.addr == 192.0.2.20</code></dt><dd>Пакеты с таким IP в поле источника или назначения. Адрес здесь для примера.</dd>
 <dt><code>tcp.flags.syn == 1</code></dt><dd>Пакеты с установленным флагом SYN. В выборку входит и SYN-ACK.</dd>
 <dt><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></dt><dd>Только SYN с неустановленным ACK. Для поиска ответа сервера вернитесь к фильтру по порту и адресу.</dd>
 <dt><code>frame.number == 2</code></dt><dd>Показать строку с указанным номером.</dd></dl>
@@ -38,10 +61,25 @@
 <dt>Инцидент и контроль</dt><dd>Это два разных учебных фрагмента. Номера строк в отчёте относятся только к «Инциденту».</dd></dl>
 <p>Запись ограничена по времени и сделана в одной точке. По ней можно описать видимый обмен, но нельзя точно указать, где потерялся ответ.</p></section>
 <section id="report" class="card" hidden><h2>Карточка расследования</h2>
-<p>Сверяйтесь с номерами в захвате «Инцидент». Заполните карточку и проверьте вывод.</p>
-<form id="report-form">
+<p>Используйте номера из захвата «Инцидент». Проверяйте этапы по одному или всю карточку сразу. Чтобы посмотреть принятый ответ, раскройте закрытый этап.</p>
+<form id="report-form" novalidate>
+<details class="report-stage" id="stage-dns" open>
+<summary>1. Найти ответ DNS <small>Ожидает проверки</small></summary><div>
+<p>В «Захвате» примените фильтр <code>dns</code>, откройте ответ для имени портала и сверьте запись A с паспортом.</p>
 <label for="dns-frame">Кадр с DNS-ответом для портала<input id="dns-frame" inputmode="numeric" pattern="[0-9]+" required placeholder="Номер кадра"></label>
+<button type="button" class="primary" data-check-stage="dns">Проверить DNS</button>
+<output id="feedback-dns" aria-live="polite"></output>
+</div></details>
+<details class="report-stage" id="stage-tcp" open>
+<summary>2. Проверить попытку TCP <small>Ожидает проверки</small></summary><div>
+<p>Отберите обмен по IP портала и TCP-порту из паспорта. Найдите последний SYN клиента к этому серверу.</p>
 <label for="last-syn">Последний SYN клиента к порталу<input id="last-syn" inputmode="numeric" pattern="[0-9]+" required placeholder="Номер кадра"></label>
+<button type="button" class="primary" data-check-stage="tcp">Проверить TCP</button>
+<output id="feedback-tcp" aria-live="polite"></output>
+</div></details>
+<details class="report-stage" id="stage-conclusion" open>
+<summary>3. Сделать вывод <small>Ожидает проверки</small></summary><div>
+<p>Сравните обмен с контрольным примером и выберите вывод, который можно подтвердить по захвату.</p>
 <label for="conclusion">Вывод о TCP
 <select id="conclusion" required>
 <option value="">Выберите вывод</option><option value="dns">DNS не вернул адрес портала.</option>
@@ -49,10 +87,13 @@
 <option value="https">TCP-соединение установлено, а сервер приложения вернул ошибку HTTPS.</option>
 <option value="firewall">Захват точно указывает, какое устройство заблокировало соединение.</option>
 </select></label>
+<button type="button" class="primary" data-check-stage="conclusion">Проверить вывод</button>
+<output id="feedback-conclusion" aria-live="polite"></output>
+</div></details>
 <div class="actions"><button type="submit" class="primary">Проверить карточку</button><button type="button" id="reset-report">Очистить карточку</button></div>
 <output id="report-state" aria-live="polite"></output></form></section>
 </div><aside class="card"><div class="profile"><img src="../../assets/m02/mentor.png" width="64" height="64" alt="Дмитрий, наставник"><h2>Дмитрий</h2></div>
 <details><summary>Нужна подсказка?</summary><div>Начните с <code>dns</code>. Нажмите на строку ответа и найдите запись A. Сбросьте фильтр и ограничьте выборку адресом портала и портом 443. Сравните с контрольным примером.</div></details>
 </aside></div>
 <footer>Это интерактивный учебный захват в браузере. Сетевой трафик вашего устройства не записывается.</footer>
-</main><script src="../../assets/m03/traffic.js"></script></body></html>
+</main><script src="../../assets/m03/traffic.js?v=stages"></script></body></html>
