@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT SHIFT · Общая авария: офис без портала</title>
+<link rel="stylesheet" href="../../assets/m03/style.css">
+<link rel="stylesheet" href="../../assets/shared/route.css">
+<link rel="stylesheet" href="../../assets/m04/lab.css">
+</head><body><main>
+<header><p class="brand">IT SHIFT · NETWORKS GROUP · INC-010</p><h1>Общая авария: офис без портала</h1>
+<p>Выясните, почему два отдела потеряли доступ к порталу, и проверьте восстановление с обеих рабочих станций.</p><h2>Ваш маршрут</h2>
+<progress id="progress" max="4" value="0" aria-label="Закрытые этапы"></progress>
+<p id="progress-text" aria-live="polite"></p>
+<div id="route" class="practice-route">
+<details open><summary>1. Установить масштаб <small>Открыт</small></summary><div>Откройте обе заявки во вкладке «Сводка». Сопоставьте время, отделы и имя портала.</div></details>
+<details><summary>2. Найти причину <small>Открыт</small></summary><div>С любой станции проверьте свой шлюз через <code>ping</code>, адрес портала через <code>nslookup</code> и ответ HTTPS по адресу из паспорта. Готовая команда с <code>--resolve</code> есть во вкладке «Команды».</div></details>
+<details><summary>3. Восстановить запись DNS <small>Открыт</small></summary><div>Во вкладке «Запись DNS» выберите адрес, согласованный в паспорте, и примените изменение после подтверждения причины.</div></details>
+<details><summary>4. Проверить оба отдела <small>Открыт</small></summary><div>В каждом сеансе выполните <code>ipconfig /flushdns</code>, затем <code>curl -I https://portal.networks.local/</code>. Запишите результаты двух проверок по имени.</div></details>
+</div><output id="ticket" aria-live="polite"></output><button type="button" id="reset">Сбросить практику</button></header>
+<div class="workspace"><div>
+<nav aria-label="Разделы практики"><button type="button" data-tab="brief" aria-controls="brief" aria-selected="true">Сводка</button>
+<button type="button" data-tab="terminal" aria-controls="terminal" aria-selected="false">Терминал</button>
+<button type="button" data-tab="commands" aria-controls="commands" aria-selected="false">Команды</button>
+<button type="button" data-tab="dns" aria-controls="dns" aria-selected="false">Запись DNS</button></nav>
+<section class="card" id="brief"><h2>Сводка INC-010</h2>
+<p>В 17:05 в поддержку поступили два обращения. Сначала выясните, что у них общего.</p>
+<div class="actions"><button type="button" id="report-finance" aria-controls="finance-report" aria-expanded="false">Открыть обращение финансов</button>
+<button type="button" id="report-support" aria-controls="support-report" aria-expanded="false">Открыть обращение поддержки</button></div>
+<div id="finance-report" hidden><h3>17:05 · Анна из финансового отдела</h3><p>«На WS-025 не открывается <code>portal.networks.local</code>. Общая папка по-прежнему открывается».</p></div>
+<div id="support-report" hidden><h3>17:06 · Отдел поддержки</h3><p>«На WS-034 тот же портал перестал открываться. Остальные внутренние сервисы доступны».</p></div>
+<h3>Паспорт портала</h3>
+<dl><dt>Имя и протокол</dt><dd><code>portal.networks.local</code> · HTTPS, порт 443</dd>
+<dt>Рабочий IP портала</dt><dd><code>192.168.20.10</code></dd>
+<dt>Внутренний DNS</dt><dd><code>192.168.20.53</code> · обслуживает оба отдела</dd>
+<dt>Шлюз финансов · WS-025</dt><dd><code>192.168.10.1</code></dd>
+<dt>Шлюз поддержки · WS-034</dt><dd><code>192.168.30.1</code></dd></dl>
+<p>Дмитрий согласовал восстановление только записи <strong>A</strong> портала на адрес из паспорта, если диагностика подтвердит расхождение.</p>
+</section>
+<section class="card" id="terminal" hidden><h2>Учебный терминал</h2>
+<p>Выберите сеанс рабочей станции. У станций отдельные журналы команд и отдельный кэш DNS.</p>
+<div class="actions" aria-label="Сеансы терминала"><button type="button" data-host="finance" aria-selected="true">Финансы · WS-025</button>
+<button type="button" data-host="support" aria-selected="false">Поддержка · WS-034</button></div>
+<div class="terminal"><pre id="output" tabindex="0" aria-label="Вывод терминала"></pre>
+<form id="terminal-form" class="command"><label id="prompt" for="cmd"></label><input id="cmd" aria-label="Команда" placeholder="Введите команду" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary" type="submit">Выполнить</button></form></div>
+<p class="muted">Вводите одну команду за раз без приглашения. Enter выполняет команду, ↑ и ↓ открывают историю.</p>
+</section>
+<section class="card" id="commands" hidden><h2>Справочник</h2>
+<dl><dt><code>ipconfig</code></dt><dd>Показывает адрес и шлюз текущего сеанса.</dd>
+<dt><code>ping 192.168.10.1</code> или <code>ping 192.168.30.1</code></dt><dd>Проверьте шлюз выбранной станции. Первый адрес для финансов, второй для поддержки.</dd>
+<dt><code>nslookup portal.networks.local 192.168.20.53</code></dt><dd>Запрашивает IPv4 портала у внутреннего DNS. Сравните строку «Адрес портала» с паспортом.</dd>
+<dt><code>curl -I --resolve portal.networks.local:443:192.168.20.10 https://portal.networks.local/</code></dt><dd>Проверяет HTTPS по IP из паспорта, сохраняя имя сайта и обходя поиск адреса через DNS для этой команды. <code>-I</code> запрашивает заголовки ответа. На этой странице ожидается <code>HTTP/1.1 200 OK</code>.</dd>
+<dt><code>ipconfig /flushdns</code></dt><dd>Очищает локальный кэш DNS выбранной станции. Выполните после исправления записи в каждом сеансе.</dd>
+<dt><code>curl -I https://portal.networks.local/</code></dt><dd>Проверяет портал по имени обычным способом. Повторите со второй станции.</dd></dl>
+<p>В симуляторе можно писать <code>curl</code> или <code>curl.exe</code>.</p>
+</section>
+<section class="card" id="dns" hidden><h2>Запись A портала</h2>
+<p><code>portal.networks.local</code> сейчас указывает на <strong id="active-record"></strong>. Рабочий адрес указан в паспорте во вкладке «Сводка».</p>
+<form id="record-form"><label for="address">Новый IPv4 записи<select id="address" required>
+<option value="">Выберите IPv4</option><option>192.168.20.19</option><option>192.168.20.53</option><option>192.168.20.10</option>
+</select></label><button class="primary" type="submit">Применить запись A</button></form>
+<output id="record-result" aria-live="polite"></output>
+<h3>Контроль из отделов</h3>
+<ul><li>Финансы · <span id="finance-status"></span></li><li>Поддержка · <span id="support-status"></span></li></ul>
+</section>
+</div><aside class="card"><div class="profile"><img src="../../assets/m02/mentor.png" width="64" height="64" alt="Дмитрий, наставник"><h2>Дмитрий</h2></div>
+<details><summary>Нужна подсказка?</summary><div>Шлюз может отвечать, даже если DNS возвращает устаревший адрес. Сравните ответ DNS с паспортом. Если DNS уже исправлен, а портал по имени всё ещё недоступен, проверьте локальный кэш текущей станции.</div></details>
+</aside></div>
+<footer>Команды работают в браузерной модели. Сброс и перезагрузка возвращают исходное состояние.</footer>
+</main><script src="../../assets/shared/route.js"></script><script src="../../assets/m04/workspace.js"></script>
+<script src="../../assets/m05/outage.js"></script></body></html>
