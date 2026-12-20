@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT SHIFT · Сотрудник потерял доступ к общей папке</title>
+<link rel="stylesheet" href="../../assets/m03/style.css">
+<link rel="stylesheet" href="../../assets/shared/route.css">
+<link rel="stylesheet" href="../../assets/m04/lab.css">
+</head><body><main>
+<header><p class="brand">IT SHIFT · NETWORKS GROUP · REQ-008</p><h1>Сотрудник потерял доступ к общей папке</h1>
+<p>Восстановите согласованный доступ Анны к папке отчётов финансового отдела.</p><h2>Ваш маршрут</h2>
+<progress id="progress" max="4" value="0" aria-label="Закрытые этапы"></progress>
+<p id="progress-text" aria-live="polite"></p>
+<div id="route" class="practice-route"><details open><summary>1. Проверить учётную запись и права <small>Открыт</small></summary><div>В сеансе администрирования выясните, в каких группах состоит Анна. Сверьте права общего ресурса SMB и папки NTFS.</div></details>
+<details><summary>2. Выбрать согласованную группу <small>Открыт</small></summary><div>Откройте «Заявка и доступ». Сверьте право Анны по заявке с матрицей доступа и примените подходящее назначение.</div></details>
+<details><summary>3. Обновить сеанс Анны <small>Открыт</small></summary><div>После назначения группы выполните новый вход во вкладке «Контроль доступа». Старый сеанс содержит прежний набор групп.</div></details>
+<details><summary>4. Подтвердить минимальные права <small>Открыт</small></summary><div>Проверьте доступ от имени Анны. Отчёты должны читаться, а создание файлов в этой папке должно быть запрещено.</div></details></div>
+<output id="ticket" aria-live="polite"></output><button type="button" id="reset">Сбросить практику</button>
+</header>
+<div class="workspace"><div>
+<nav aria-label="Разделы практики"><button type="button" data-tab="terminal" aria-controls="terminal" aria-selected="true">Терминал</button>
+<button type="button" data-tab="commands" aria-controls="commands" aria-selected="false">Команды</button>
+<button type="button" data-tab="access" aria-controls="access" aria-selected="false">Заявка и доступ</button>
+<button type="button" data-tab="control" aria-controls="control" aria-selected="false">Контроль доступа</button></nav>
+<section class="card" id="terminal"><h2>Учебный терминал</h2><p>Выберите рабочую станцию Анны или административный сеанс. Доступ для администрирования этой заявки уже выдан.</p><div class="actions" aria-label="Сеансы терминала"><button type="button" data-host="client" aria-selected="true">Сеанс Анны</button><button type="button" data-host="admin" aria-selected="false">Администрирование</button></div>
+<div class="terminal"><pre id="output" tabindex="0" aria-label="Вывод терминала"></pre>
+<form id="terminal-form" class="command"><label id="prompt" for="cmd"></label><input id="cmd" aria-label="Команда" placeholder="Введите команду" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary" type="submit">Выполнить</button></form></div>
+<p class="muted">Вводите одну команду за раз без приглашения. Enter выполняет команду, ↑ и ↓ открывают историю.</p></section>
+<section class="card" id="commands" hidden><h2>Справочник</h2>
+<dl><dt><code>whoami</code> и <code>whoami /groups</code></dt><dd>Показывают текущую учётную запись и группы действующего сеанса. Используйте сеанс Анны.</dd>
+<dt><code>Get-ADUser -Identity &lt;логин&gt;</code></dt><dd>Находит учётную запись в каталоге.</dd>
+<dt><code>Get-ADPrincipalGroupMembership -Identity &lt;логин&gt;</code></dt><dd>Показывает членство в группах в каталоге. В этой модели группы прямые.</dd>
+<dt><code>Get-SmbShareAccess -Name &lt;имя общего ресурса&gt;</code></dt><dd>Показывает разрешения SMB. Имя ресурса без имени сервера и косых черт.</dd>
+<dt><code>icacls &lt;путь папки на сервере&gt;</code></dt><dd>Показывает список разрешений NTFS. Смотрите на строку нужной группы.</dd>
+<dt><code>dir &lt;сетевой путь&gt;</code></dt><dd>Проверяет чтение папки из сеанса Анны. Подставьте полный путь из заявки.</dd></dl>
+<p>Команды каталога и разрешений выполняются во вкладке «Администрирование». Вводите значение без угловых скобок.</p></section>
+<section class="card" id="access" hidden><h2>Паспорт заявки</h2>
+<dl><dt>Пользователь</dt><dd><code>anna</code> · Анна, финансовый отдел</dd>
+<dt>Согласование руководителя</dt><dd>Чтение отчётов. Создание, изменение и удаление файлов не согласованы.</dd>
+<dt>Сетевой путь</dt><dd><code>\\FS-01\FinanceReports</code></dd>
+<dt>Имя ресурса SMB</dt><dd><code>FinanceReports</code></dd>
+<dt>Путь папки на сервере</dt><dd><code>D:\Shares\FinanceReports</code></dd></dl>
+<h3>Матрица доступа</h3>
+<table><thead><tr><th scope="col">Группа</th><th scope="col">Назначение</th></tr></thead><tbody>
+<tr><td><code>GG_FIN_REPORTS_RO</code></td><td>Просмотр отчётов</td></tr>
+<tr><td><code>GG_FIN_REPORTS_RW</code></td><td>Редактирование отчётов</td></tr>
+<tr><td><code>Domain Users</code></td><td>Общая группа, прав к отчётам нет</td></tr></tbody></table>
+<form id="grant-form"><label for="group">Группа для Анны<select id="group" required><option value="">Выберите группу</option><option>GG_FIN_REPORTS_RO</option><option>GG_FIN_REPORTS_RW</option><option>Domain Users</option></select></label>
+<button class="primary" type="submit">Применить назначение</button></form><output id="grant-result" aria-live="polite"></output>
+</section>
+<section class="card" id="control" hidden><h2>Контроль доступа</h2>
+<p>Членство в каталоге и группы в активном сеансе могут отличаться. После изменения начните новый сеанс Анны и повторите проверку.</p>
+<div class="actions"><button type="button" id="renew-session">Выполнить новый вход Анны</button><button class="primary" type="button" id="check-access">Проверить права от имени Анны</button></div>
+<output id="session-result" aria-live="polite"></output><output id="access-result" aria-live="polite"></output>
+</section>
+</div><aside class="card"><div class="profile"><img src="../../assets/m02/mentor.png" width="64" height="64" alt="Дмитрий, наставник"><h2>Дмитрий</h2></div>
+<details><summary>Нужна подсказка?</summary><div>Сопоставьте согласованное действие с двумя слоями прав. Если членство исправили, а доступ по-прежнему не работает, проверьте, какие группы видит действующий сеанс Анны.</div></details>
+</aside></div>
+<footer>Все данные учебные. Перезагрузка сбрасывает состояние тренажёра.</footer>
+</main><script src="../../assets/shared/route.js"></script><script src="../../assets/m04/workspace.js"></script>
+<script src="../../assets/m04/access.js"></script></body></html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT SHIFT · Тревожное сообщение от Zabbix</title>
+<link rel="stylesheet" href="../../assets/m03/style.css">
+<link rel="stylesheet" href="../../assets/shared/route.css">
+<link rel="stylesheet" href="../../assets/m04/lab.css">
+</head><body><main>
+<header><p class="brand">IT SHIFT · NETWORKS GROUP · INC-009</p><h1>Тревожное сообщение от Zabbix</h1>
+<p>Подтвердите нехватку места на сервере резервного копирования и восстановите запас согласно политике хранения.</p><h2>Ваш маршрут</h2>
+<progress id="progress" max="4" value="0" aria-label="Закрытые этапы"></progress>
+<p id="progress-text" aria-live="polite"></p>
+<div id="route" class="practice-route"><details open><summary>1. Разобрать событие <small>Открыт</small></summary><div>Откройте карточку события и сопоставьте метрику, порог и динамику занятости.</div></details>
+<details><summary>2. Найти, что занимает место <small>Открыт</small></summary><div>Проверьте файловую систему через <code>df</code> и содержимое точки монтирования через <code>du</code>.</div></details>
+<details><summary>3. Освободить место по политике <small>Открыт</small></summary><div>Выберите подтверждённый архивный экспорт и перенесите его на отдельный архивный том.</div></details>
+<details><summary>4. Подтвердить восстановление <small>Открыт</small></summary><div>Повторите <code>df</code> и получите свежую выборку мониторинга. Диск должен иметь запас для следующего задания резервного копирования.</div></details></div>
+<output id="ticket" aria-live="polite"></output><button type="button" id="reset">Сбросить практику</button>
+</header>
+<div class="workspace"><div>
+<nav aria-label="Разделы практики"><button type="button" data-tab="monitor" aria-controls="monitor" aria-selected="true">Мониторинг</button>
+<button type="button" data-tab="terminal" aria-controls="terminal" aria-selected="false">Терминал</button>
+<button type="button" data-tab="commands" aria-controls="commands" aria-selected="false">Команды</button>
+<button type="button" data-tab="archive" aria-controls="archive" aria-selected="false">Политика и архив</button></nav>
+<section class="card" id="monitor"><h2>Событие мониторинга</h2>
+<dl><dt>Хост</dt><dd>BKP-SRV-01</dd><dt>Элемент данных</dt><dd>Занятость файловой системы <code>/backup</code></dd>
+<dt>Условие триггера</dt><dd>Проблема при занятости 95% и выше</dd>
+<dt>Последнее значение</dt><dd id="monitor-sample">97% занято · 3 GiB свободно</dd><dt>Состояние триггера</dt><dd id="trigger-state">Проблема</dd></dl>
+<div class="actions"><button type="button" id="inspect">Открыть событие и историю</button><button type="button" class="primary" id="refresh">Получить новую выборку</button></div>
+<section id="event" hidden><h3>История измерений</h3><table><thead><tr><th scope="col">Время</th><th scope="col">Занято</th></tr></thead>
+<tbody><tr><td>15:50</td><td>71%</td></tr><tr><td>16:10</td><td>83%</td></tr><tr><td>16:30</td><td>97%</td></tr><tr id="new-sample" hidden><td>После переноса</td><td>73%</td></tr></tbody></table>
+<p id="event-status" aria-live="polite"></p></section></section>
+<section class="card" id="terminal" hidden><h2>Учебный терминал</h2><p>Сеанс Linux-сервера BKP-SRV-01 уже открыт. Используйте команды просмотра. Перенос выполняется во вкладке «Политика и архив».</p>
+<div class="terminal"><pre id="output" tabindex="0" aria-label="Вывод терминала"></pre>
+<form id="terminal-form" class="command"><label id="prompt" for="cmd"></label><input id="cmd" aria-label="Команда" placeholder="Введите команду" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary" type="submit">Выполнить</button></form></div>
+<p class="muted">Вводите одну команду за раз без приглашения. Enter выполняет команду, ↑ и ↓ открывают историю.</p></section>
+<section class="card" id="commands" hidden><h2>Справочник</h2>
+<dl><dt><code>df -h</code> или <code>df -h &lt;точка монтирования&gt;</code></dt><dd>Показывает ёмкость, занятое и доступное место в файловой системе.</dd>
+<dt><code>du -h --max-depth=1 &lt;каталог&gt;</code></dt><dd>Показывает объём каталога и его непосредственных подкаталогов. Короткий вариант <code>du -h -d 1 &lt;каталог&gt;</code>.</dd>
+<dt><code>ls -lh &lt;каталог&gt;</code></dt><dd>Показывает файлы и их размеры. Начните с каталога, который выделяется в выводе <code>du</code>.</dd>
+<dt><code>journalctl -u backup.service -n 10 --no-pager</code></dt><dd>Показывает последние записи службы резервного копирования. В сообщениях можно отличить законченный экспорт от незавершённой записи.</dd></dl>
+</section>
+<section class="card" id="archive" hidden><h2>Политика хранения</h2>
+<ul><li>Следующему заданию требуется минимум <strong>20 GiB</strong> свободного места на <code>/backup</code>.</li>
+<li>Обязательные копии из <code>/backup/retained</code> и незавершённые файлы оставляют на месте.</li>
+<li>Разрешён перенос завершённого старого экспорта с проверенной контрольной суммой из <code>/backup/staging</code> на отдельный том <code>/archive</code>. На нём свободно 60 GiB.</li></ul>
+<table><thead><tr><th scope="col">Файл и место</th><th scope="col">Статус</th></tr></thead><tbody>
+<tr><td><code>export-nov.tar</code><br>staging · 24 GiB</td><td>Завершён, контрольная сумма совпала. Перенос согласован.</td></tr>
+<tr><td><code>export-current.tmp</code><br>staging · 7 GiB</td><td>Записывается, проверка ещё не завершена.</td></tr>
+<tr><td><code>backup-current.tar</code><br>retained · 66 GiB</td><td>Обязательная резервная копия.</td></tr></tbody></table>
+<form id="move-form"><label for="export">Файл для переноса<select id="export" required><option value="">Выберите файл</option><option>export-nov.tar</option><option>export-current.tmp</option><option>backup-current.tar</option></select></label>
+<button class="primary" type="submit">Перенести на /archive</button></form><output id="move-result" aria-live="polite"></output>
+</section>
+</div><aside class="card"><div class="profile"><img src="../../assets/m02/mentor.png" width="64" height="64" alt="Дмитрий, наставник"><h2>Дмитрий</h2></div>
+<details><summary>Нужна подсказка?</summary><div>Сначала проверьте, к какому тому относится событие. После разрешённого переноса подтвердите свободное место через df и дождитесь свежих данных мониторинга.</div></details>
+</aside></div>
+<footer>Все данные учебные. Перезагрузка сбрасывает состояние тренажёра.</footer>
+</main><script src="../../assets/shared/route.js"></script><script src="../../assets/m04/workspace.js"></script>
+<script src="../../assets/m04/disk.js"></script></body></html>

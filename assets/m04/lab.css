@@ -1,0 +1,14 @@
+.workspace{align-items:start}
+.terminal .command{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content}
+.terminal .command label{margin:0;font:14px/1.5 Consolas,ui-monospace,monospace}
+.terminal .command input,.terminal .command button,select,.actions button{min-height:44px}
+.terminal .command button{border-color:#83b9cc}
+.terminal .command input::placeholder{color:#536d80;opacity:1}
+#ticket:empty{display:none}
+#route,#ticket:not(:empty){margin-bottom:10px}
+@media(max-width:600px){
+.terminal .command{grid-template-columns:minmax(0,1fr) max-content}
+.terminal .command label{grid-column:1/-1}
+}
+@media(max-width:340px){.terminal .command{grid-template-columns:minmax(0,1fr)}}
+
