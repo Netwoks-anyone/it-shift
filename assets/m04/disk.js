@@ -31,7 +31,9 @@
             examined = true;
             return (moved ? '7G' : '31G') + '\t/backup/staging\n66G\t/backup/retained\n' + occupied() + 'G\t/backup';
         }
-        if (/^ls(?: -lh)? \/backup\/staging\/?$/.test(command)) {
+        const listing = /^ls(?: -(?:lh|hl))? \/backup\/(staging|retained)\/?$/.exec(command);
+        if (listing) {
+            if (listing[1] === 'retained') return '66G  backup-current.tar';
             return (moved ? '' : '24G  export-nov.tar\n') + ' 7G  export-current.tmp';
         }
         if (/^journalctl -u backup\.service(?: -n 10)?(?: --no-pager)?$/.test(command)) {
