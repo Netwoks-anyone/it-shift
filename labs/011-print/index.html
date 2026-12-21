@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT SHIFT · Документы не печатаются перед совещанием</title>
+<link rel="stylesheet" href="../../assets/m03/style.css">
+<link rel="stylesheet" href="../../assets/shared/route.css">
+<link rel="stylesheet" href="../../assets/m04/lab.css">
+</head><body><main>
+<header><p class="brand">IT SHIFT · NETWORKS GROUP · INC-011</p><h1>Документы не печатаются перед совещанием</h1>
+<p>Разберитесь с задержкой печати на втором этаже и подтвердите, что Анна получила свой документ.</p><h2>Ваш маршрут</h2>
+<progress id="progress" max="4" value="0" aria-label="Закрытые этапы"></progress>
+<p id="progress-text" aria-live="polite"></p>
+<div id="route" class="practice-route"><details open><summary>1. Уточнить заявку <small>Открыт</small></summary><div>Откройте паспорт. Запишите имя очереди, имя файла и учётную запись отправителя.</div></details>
+<details><summary>2. Локализовать сбой <small>Открыт</small></summary><div>Найдите очередь через <code>Get-Printer</code> и сопоставьте документ Анны с записью <code>Get-PrintJob</code>. Посмотрите на состояние именно этого задания. При необходимости проверьте службу и порт.</div></details>
+<details><summary>3. Выполнить точечное действие <small>Открыт</small></summary><div>Выберите команду по состоянию задания. Укажите имя очереди и ID документа Анны. В справочнике есть шаблоны и назначение команд.</div></details>
+<details><summary>4. Подтвердить печать <small>Открыт</small></summary><div>Повторно запросите состояние очереди и узнайте у Анны во вкладке «Подтверждение», вышли ли все страницы.</div></details></div>
+<output id="ticket" aria-live="polite"></output><button type="button" id="reset">Сбросить практику</button></header>
+<div class="workspace"><div>
+<nav aria-label="Разделы практики"><button type="button" data-tab="brief" aria-controls="brief" aria-selected="true">Сводка</button>
+<button type="button" data-tab="terminal" aria-controls="terminal" aria-selected="false">Терминал</button>
+<button type="button" data-tab="commands" aria-controls="commands" aria-selected="false">Команды</button>
+<button type="button" data-tab="check" aria-controls="check" aria-selected="false">Подтверждение</button></nav>
+<section class="card" id="brief"><h2>Сводка INC-011</h2><p>16:08. Анна отправила материалы к совещанию. На устройстве её страницы не появились. Коллега из того же отдела незадолго до этого уже получил распечатку.</p>
+<button type="button" id="open-ticket" aria-controls="case-data" aria-expanded="false">Открыть паспорт заявки</button>
+<div id="case-data" hidden><dl><dt>Сервер печати</dt><dd><code>PRINT-01</code></dd><dt>Очередь</dt><dd><code>FIN-2F</code> · финансовый отдел, второй этаж</dd><dt>Адрес порта принтера</dt><dd><code>192.168.20.45</code> · стандартный порт RAW TCP <code>9100</code></dd><dt>Документ и отправитель</dt><dd><code>Budget-Q4.pdf</code> · <code>NETWORKS\anna</code> · 3 страницы</dd></dl><p>Согласовано действие с одним заданием Анны. Другие задания и конфигурацию сервера оставьте на месте.</p></div></section>
+<section class="card" id="terminal" hidden><h2>Учебный терминал</h2><p>PowerShell на сервере печати PRINT-01 уже открыт. Задания в очереди относятся к разным сотрудникам.</p>
+<div class="terminal"><pre id="output" tabindex="0" aria-label="Вывод терминала"></pre>
+<form id="terminal-form" class="command"><label id="prompt" for="cmd"></label><input id="cmd" aria-label="Команда" placeholder="Введите команду" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary" type="submit">Выполнить</button></form></div>
+<p class="muted">Вводите одну команду за раз без приглашения. Enter выполняет команду, ↑ и ↓ открывают историю.</p></section>
+<section class="card" id="commands" hidden><h2>Справочник</h2>
+<p>Подставляйте реальные значения из паспорта и вывода команд без угловых скобок.</p>
+<dl><dt><code>Get-Printer -Name &lt;очередь&gt;</code></dt><dd>Находит очередь и показывает её свойства. Добавьте <code>| Format-List</code> для построчного вывода.</dd>
+<dt><code>Get-Service -Name Spooler</code></dt><dd>Показывает состояние диспетчера печати.</dd>
+<dt><code>Test-NetConnection -ComputerName &lt;IP&gt; -Port &lt;порт&gt;</code></dt><dd>Проверяет TCP-порт печатающего устройства. <code>TcpTestSucceeded</code> сообщает, удалось ли открыть соединение.</dd>
+<dt><code>Get-PrintJob -PrinterName &lt;очередь&gt;</code></dt><dd>Выводит задания. Сверьте отправителя и имя документа. Можно добавить <code>-ID &lt;номер&gt;</code> или <code>| fl</code>.</dd>
+<dt><code>Resume-PrintJob -PrinterName &lt;очередь&gt; -ID &lt;номер&gt;</code></dt><dd>Возобновляет приостановленное задание. Успешная команда обычно не выводит текст.</dd>
+<dt><code>Restart-PrintJob -PrinterName &lt;очередь&gt; -ID &lt;номер&gt;</code></dt><dd>Запускает обработку задания заново. Перед повторной отправкой проверьте состояние и согласование.</dd></dl></section>
+<section class="card" id="check" hidden><h2>Подтверждение</h2><p>Проверьте результат у пользователя после работы с очередью.</p><button type="button" id="check-print">Запросить подтверждение Анны</button><output id="print-result" aria-live="polite"></output></section>
+</div><aside class="card"><div class="profile"><img src="../../assets/m02/mentor.png" width="64" height="64" alt="Дмитрий, наставник"><h2>Дмитрий</h2></div>
+<details><summary>Нужна подсказка?</summary><div>Исправность порта подтверждает соединение с устройством. Чтобы выбрать действие, найдите в очереди документ по отправителю и имени, затем прочитайте JobStatus.</div></details></aside></div>
+<footer>Все данные учебные. Перезагрузка и сброс возвращают исходное состояние.</footer>
+</main><script src="../../assets/shared/route.js"></script><script src="../../assets/m04/workspace.js"></script>
+<script src="../../assets/m05/terminal.js"></script><script src="../../assets/m05/print.js"></script></body></html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT SHIFT · Утренний отчёт не появился</title>
+<link rel="stylesheet" href="../../assets/m03/style.css">
+<link rel="stylesheet" href="../../assets/shared/route.css">
+<link rel="stylesheet" href="../../assets/m04/lab.css">
+</head><body><main>
+<header><p class="brand">IT SHIFT · NETWORKS GROUP · INC-012</p><h1>Утренний отчёт не появился</h1>
+<p>Проверьте, почему пропустился выпуск отчёта, и подтвердите готовность следующего запуска.</p><h2>Ваш маршрут</h2>
+<progress id="progress" max="4" value="0" aria-label="Закрытые этапы"></progress>
+<p id="progress-text" aria-live="polite"></p>
+<div id="route" class="practice-route"><details open><summary>1. Уточнить параметры отчёта <small>Открыт</small></summary><div>Откройте паспорт. Найдите дату ожидаемого файла, расписание, путь и имена двух юнитов.</div></details>
+<details><summary>2. Объяснить пропуск выпуска <small>Открыт</small></summary><div>Проверьте состояние таймера и журнал службы. Сопоставьте время последнего успешного запуска с сегодняшней датой.</div></details>
+<details><summary>3. Восстановить расписание и выпустить отчёт <small>Открыт</small></summary><div>Сверьтесь со справочником. Нужно вернуть запуск по календарю после перезагрузки и один раз выполнить выпуск за сегодня.</div></details>
+<details><summary>4. Проверить файл и расписание <small>Открыт</small></summary><div>Проверьте, когда сработает таймер в следующий раз. Убедитесь, что новый CSV читается и в нём указана сегодняшняя дата.</div></details></div>
+<output id="ticket" aria-live="polite"></output><button type="button" id="reset">Сбросить практику</button></header>
+<div class="workspace"><div>
+<nav aria-label="Разделы практики"><button type="button" data-tab="brief" aria-controls="brief" aria-selected="true">Сводка</button>
+<button type="button" data-tab="terminal" aria-controls="terminal" aria-selected="false">Терминал</button>
+<button type="button" data-tab="commands" aria-controls="commands" aria-selected="false">Команды</button>
+<button type="button" data-tab="check" aria-controls="check" aria-selected="false">Проверка</button></nav>
+<section class="card" id="brief"><h2>Сводка INC-012</h2><p>2 декабря, 07:10. Анна видит файл за 1 декабря. К началу смены уже ожидался отчёт за 2 декабря. Ночью завершилось плановое обслуживание RPT-SRV-01.</p>
+<button type="button" id="open-ticket" aria-controls="case-data" aria-expanded="false">Открыть паспорт заявки</button>
+<div id="case-data" hidden><dl><dt>Сервер</dt><dd><code>RPT-SRV-01</code></dd><dt>Ожидаемое расписание</dt><dd>Ежедневно в 06:30 по Москве</dd><dt>Таймер</dt><dd><code>shift-report.timer</code></dd><dt>Служба выпуска</dt><dd><code>shift-report.service</code></dd><dt>Файл за сегодня</dt><dd><code>/srv/reports/shift-report-2026-12-02.csv</code></dd></dl><p>Выпуск за текущий день согласован один раз. Отчёт за вчера хранится отдельно. Правки файлов конфигурации не требуются.</p></div></section>
+<section class="card" id="terminal" hidden><h2>Учебный терминал</h2><p>Сеанс Linux на RPT-SRV-01 уже открыт. В рамках заявки согласовано управление только заданием shift-report.</p>
+<div class="terminal"><pre id="output" tabindex="0" aria-label="Вывод терминала"></pre>
+<form id="terminal-form" class="command"><label id="prompt" for="cmd"></label><input id="cmd" aria-label="Команда" placeholder="Введите команду" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary" type="submit">Выполнить</button></form></div>
+<p class="muted">Вводите одну команду за раз без приглашения. Enter выполняет команду, ↑ и ↓ открывают историю.</p></section>
+<section class="card" id="commands" hidden><h2>Справочник</h2>
+<p>Подставляйте реальные значения из паспорта и вывода команд без угловых скобок.</p>
+<dl><dt><code>systemctl status &lt;юнит&gt;</code></dt><dd>Показывает установленное состояние и активность. <code>is-enabled</code> и <code>is-active</code> проверяют эти признаки по отдельности.</dd>
+<dt><code>systemctl cat &lt;юнит&gt;</code></dt><dd>Показывает конфигурацию. У таймера календарное условие находится в <code>OnCalendar</code>.</dd>
+<dt><code>journalctl -u &lt;служба&gt; -n 10 --no-pager</code></dt><dd>Показывает последние события службы. Можно использовать <code>--unit</code> и <code>--lines</code>.</dd>
+<dt><code>sudo systemctl enable --now &lt;таймер&gt;</code></dt><dd>Включает запуск таймера при загрузке и запускает его сразу. Действия можно выполнить отдельно через <code>enable</code> и <code>start</code>.</dd>
+<dt><code>sudo systemctl start &lt;служба&gt;</code></dt><dd>Запускает выпуск вручную. Короткая служба может завершиться успешно и перейти в <code>inactive (dead)</code>.</dd>
+<dt><code>systemctl list-timers --all</code></dt><dd>Показывает ближайшее время срабатывания таймеров. Найдите нужный в колонке <code>UNIT</code>.</dd>
+<dt><code>ls -lh &lt;каталог&gt;</code></dt><dd>Показывает файлы, размер и время изменения. <code>head -n 3 &lt;файл&gt;</code> выводит первые строки.</dd></dl></section>
+<section class="card" id="check" hidden><h2>Проверка</h2><p>Статус проверки обновляется после запуска команд. Убедитесь, что у вас есть оба подтверждения.</p><ul><li>Следующее срабатывание таймера · <span id="timer-check"></span></li><li>Дата в содержимом нового CSV · <span id="file-check"></span></li></ul></section>
+</div><aside class="card"><div class="profile"><img src="../../assets/m02/mentor.png" width="64" height="64" alt="Дмитрий, наставник"><h2>Дмитрий</h2></div>
+<details><summary>Нужна подсказка?</summary><div>Таймер решает, когда запустить службу. Журнал службы показывает, что было запущено и чем закончилось. Сверьте обе части и проверьте содержимое файла.</div></details></aside></div>
+<footer>Все данные учебные. Перезагрузка и сброс возвращают исходное состояние.</footer>
+</main><script src="../../assets/shared/route.js"></script><script src="../../assets/m04/workspace.js"></script>
+<script src="../../assets/m05/terminal.js"></script><script src="../../assets/m05/report.js"></script></body></html>
