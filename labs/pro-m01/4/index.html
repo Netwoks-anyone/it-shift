@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IT SHIFT PRO · Урок 1.4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153746;background:#f3f6f5;font:16px/1.48 Arial,sans-serif;--dark:#102e3a;--green:#00695e;--line:#cbdcde}
+button,input,select{font:inherit;color:inherit;max-width:100%}button,select{cursor:pointer;border:1px solid #b9cdce;background:white;padding:10px 14px;border-radius:7px;font-size:14px}button{font-weight:600;line-height:1.35}button:hover{background:#e1f3eb;color:#005947}button:disabled{opacity:.55;cursor:default}button.active,.primary{background:var(--green);border-color:transparent;color:white}.primary:hover{color:white;background:#075247}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ed9343;outline-offset:1px}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.17;letter-spacing:-.03em}h1{font-size:clamp(25px,3vw,39px)}h2{font-size:22px}h3{font-size:18px}p{color:#344f5b}small,.sub{font-size:14px;color:#4d6571}code,.mono{font:600 14px/1.45 monospace}
+header,.deskbar{background:var(--dark);color:white}.row,.bar,nav,.dock,.deskbar,.btns,.spread{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.spread,.bar,.deskbar{justify-content:space-between}.bar{max-width:1220px;margin:auto;padding:11px 20px;min-height:64px}.brand{font-weight:800;letter-spacing:-.4px;font-size:19px;white-space:nowrap}.brand i{display:inline-block;width:25px;height:20px;transform:skew(-20deg);margin:0 10px 0 3px;background:repeating-linear-gradient(90deg,#7ce0be 0 6px,transparent 6px 9px);vertical-align:-3px}.brand b{font:700 12px monospace;border:1px solid #6abda8;color:#9bead6;padding:2px 4px;vertical-align:2px;border-radius:4px}
+nav button,.deskbar button{background:transparent;color:#e3f0f3;border:0;font-weight:500}nav button.active,nav button:hover,.deskbar button:hover{background:#294b58;color:white}nav small,.deskbar small{font:13px monospace;color:#8ce4cb;margin-right:5px}
+main,.wrap{max-width:1180px;margin:auto;padding:clamp(12px,2.4vw,27px)}.card,.case,.window{border:1px solid #d5e0e1;border-radius:14px;background:white;overflow:hidden}
+.case,.split{display:grid;grid-template-columns:1fr 1fr}.split{gap:16px}.case>div,.pad{padding:clamp(15px,2.4vw,29px)}.stack{display:grid;gap:14px;align-content:start}.kicker{color:#00685c;font:700 12px/1.45 monospace;letter-spacing:1.2px;text-transform:uppercase}.scene{position:relative;min-height:290px}.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.chat,.green,.hint{padding:14px;border-radius:8px;background:#eff5f8}.chat p{margin:6px 0 0}.chat time{float:right;color:#45616f;font-size:13px}.btns button{font-size:13px;padding:8px 11px}.brief{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:18px;margin-top:16px}.brief p{font-size:15px;margin-top:5px}.green,.pass{color:#065445;background:#e2f5ec}.hint{background:#fff3dd;color:#7a4007}.muted{color:#58717c}.training{max-width:965px}.training .card{margin-top:13px}.trainbody{padding:17px}.trainfoot{padding:16px;background:#e5f4ee;display:grid;gap:11px}.trainfoot p,.green p{color:#164d43}.trainbar{padding:12px 16px;background:#17394a;color:white}.trainbar button{background:#365668;color:white;padding:7px 12px;border-color:#7894a2}.trainbar button:hover{background:#416779}.progress{height:5px;background:#d6e4e6}.progress i{display:block;height:100%;background:#119d83;transition:width .25s}
+.deskbar{padding:9px 16px;min-height:62px}.deskbar .submit{background:#a2e8d2;color:#103d39;font-weight:700}
+.wall{min-height:clamp(470px,calc(100dvh - 130px),745px);background:radial-gradient(ellipse 75% 140% at 96% 120%,#126996 5%,#339bc3 42%,#9addeb 42.6%,transparent 42.9%),radial-gradient(ellipse 100% 110% at 88% 115%,#186e99 40%,#4faac6 60%,#b4e7f2 60.3%,transparent 60.8%),radial-gradient(ellipse 140% 100% at 25% -10%,#d4ecf7 15%,#91cadc 77%,#c9e8f4 77.3%,#509bbf 78%,transparent 100%),linear-gradient(145deg,#8ec9df,#236391);display:grid;place-items:center;padding:22px}
+.window{width:min(100%,810px);min-width:0;box-shadow:0 16px 46px #16375944;border:1px solid #688292;font:15px/1.46 'Segoe UI',Arial,sans-serif;border-radius:10px}
+.cap{background:#e9f0f5;font:14px 'Segoe UI',Arial;display:flex;align-items:center;gap:9px;padding:11px 16px;color:#2e4a5d}.canvas{padding:20px;display:grid;gap:13px}.dock{justify-content:center;position:sticky;bottom:0;background:#f4f9fcf7;padding:8px;min-height:64px;z-index:2;border-top:1px solid #cfdee3}.dock button{display:flex;align-items:center;gap:7px;background:transparent;border:0;font-weight:500;border-bottom:3px solid transparent;border-radius:5px}.dock button.active,.dock button:hover{background:white;color:#174357;border-bottom-color:#0876b5;box-shadow:0 1px 5px #143d5426}.ico{width:24px;height:22px;flex-shrink:0;vertical-align:middle}
+form{margin:0}.field{display:grid;gap:5px;font-weight:600;min-width:0}.field select,.field input{width:100%;border:1px solid #b8cbd3;border-radius:5px;background:white;padding:10px;color:#1c3845;font-weight:400;font-size:15px;min-width:0}
+.device{display:flex;align-items:center;gap:12px;background:#f2f6f8;padding:11px;border:1px solid #d0dce1;border-radius:7px;text-align:left;width:100%}.device .ico{width:32px;height:31px}.device.selected{background:#e4f2fd;border-color:#2491d3;box-shadow:inset 4px 0 #087ac3}.device small{display:block;font-weight:400}.device .check{margin-left:auto;color:#086ca7}
+.blue{border:0;background:#086ca7;color:#fff;border-radius:5px}.blue:hover{color:white;background:#095785}.meter{height:12px;border-radius:8px;background:repeating-linear-gradient(90deg,#d9e3ea 0 8px,transparent 8px 11px);position:relative}.meter i{height:100%;display:block;background:repeating-linear-gradient(90deg,#0b9873 0 8px,transparent 8px 11px);animation:pulse 1s infinite alternate}@keyframes pulse{from{width:18%}to{width:87%}}
+.list{display:grid;gap:8px}.sheet{border-collapse:collapse;width:100%;font-size:14px}.sheet th,.sheet td{padding:10px 6px;text-align:left;border-bottom:1px solid #d5e1e4}.sheet th{background:#e9f1f5;color:#485e6d}.sheet tr.mark{background:#ddf0ff}.sheet button{padding:7px 10px}.panel{border:1px solid #ccdce2;background:#f4f8fa;border-radius:8px;padding:13px}.asset{display:inline-grid;gap:2px;background:#fff;border:1px solid #8e9ba7;padding:7px 10px;color:#1b2b35;text-align:center;border-radius:3px;box-shadow:1px 2px 3px #15355220}.asset i{height:17px;background:repeating-linear-gradient(90deg,#243748 0 2px,transparent 2px 4px,#243748 4px 5px,transparent 5px 6px,#243748 6px 11px,transparent 11px 14px)}.asset small{font-size:10px}.asset b{font:700 15px monospace;letter-spacing:2px}
+.figure{width:100%;display:block;border-radius:9px}.room{display:grid;grid-template-columns:1fr 1fr;gap:12px}.room button{padding:5px;line-height:1.55}.room button.chosen{border:2px solid #107765;background:#e1f5ed}.room .figure{margin-bottom:4px}
+dialog{border:none;border-radius:14px;width:min(540px,95vw);max-height:90dvh;padding:20px;color:#153746}dialog::backdrop{background:#091e2c99;backdrop-filter:blur(3px)}dialog .spread{margin-bottom:14px}dialog #x{padding:4px 10px;font-size:22px;border:none}dialog h2{font-size:21px}dialog p{font-size:15px}.results{display:grid;gap:9px}.results div{padding:10px;border-radius:6px}summary{cursor:pointer;color:#006658;font-weight:600}details p{margin-top:8px}
+@media(max-width:850px){.case{grid-template-columns:1fr}.scene{grid-row:1;min-height:0;aspect-ratio:2.55}.scene img{object-position:center 42%}.brief{grid-template-columns:1fr 1fr}.brief .stack{grid-column:1/-1;display:flex;flex-wrap:wrap}.deskbar .brand{display:none}.wall{padding:14px}.case>div{padding:16px}.bar{padding:10px 13px}.bar .brand{font-size:15px}nav button{padding:9px;font-size:13px}.stack{gap:10px}}
+@media(max-width:690px){nav{width:100%;justify-content:space-between;gap:0}nav small{display:none}.bar{gap:6px}.desktopLogo{display:none}.deskbar{padding:7px;gap:0;justify-content:center}.deskbar button{padding:9px;font-size:13px}.deskbar>button{width:100%}.dock{gap:2px;padding:5px 2px;justify-content:space-evenly}.dock button{font-size:12px;flex-direction:column;gap:3px;padding:6px 3px}.wall{padding:12px 5px;min-height:calc(100dvh - 158px)}.canvas,.trainbody{padding:13px 10px}.split,.brief{grid-template-columns:1fr}.brief{gap:12px}.scene{aspect-ratio:1.88}.field select,.field input,.sheet{font-size:14px}.sheet td,.sheet th{padding:7px 3px}.sheet button{font-size:12px;padding:5px}.room{gap:5px}.room button{font-size:13px}h2{font-size:20px}.case>div{padding:13px}.chat{padding:12px}.btns{gap:5px}.trainbar,.trainfoot{padding:11px}.trainer{font-size:15px}.panel{padding:10px}.bar .brand{display:none}.bar{min-height:0}dialog{padding:15px}.field select{font-size:13px;padding:10px 4px}}
+@media(max-width:390px){nav button{font-size:12px;padding:9px 3px}.bar{padding:8px}.sheet{font-size:12px}.dock button{font-size:11px}.deskbar button{padding:8px}.deskbar .row{gap:1px}main{padding:8px}.trainbody{padding:10px 7px}.device{gap:7px}.device .ico{width:24px}.spread{gap:7px}.trainfoot .row button{font-size:13px;padding:9px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body><div id="app"></div>
+<dialog id="modal" aria-labelledby="modalHeading"><div class="spread"><h2 id="modalHeading"></h2><button id="x" aria-label="Закрыть" onclick="closeBox()">×</button></div><div class="stack" id="content"></div></dialog>
+<script>
+const N=4, $=id=>document.getElementById(id)
+const btn=(t,a,c='',more='')=>`<button class="${c}" onclick="${a}" ${more}>${t}</button>`
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+function box(h,t){$('modalHeading').textContent=h;$('content').innerHTML=t;if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
+function closeBox(){$('modal').close()}
+function icon(k){
+ let p={msg:'M4 5H26V20H12L5 25V20H4Z M9 10H20M9 15H17',pc:'M3 4H27V20H3Z M15 20V25M9 25H21',doc:'M6 3H20L25 8V26H6Z M10 12H21M10 17H21M10 22H16',sound:'M3 12H8L15 6V24L8 18H3Z M19 11Q23 15 19 19M23 7Q31 15 23 23',head:'M4 18V13A11 11 0 0 1 26 13V18 M4 14H9V23H4Z M21 14H26V23H21Z M25 22Q25 27 16 26',wire:'M7 3V9M13 3V9M4 9H16V15Q10 22 4 15Z M10 18V22Q10 26 16 26H20Q25 26 25 21V8',mic:'M10 7A5 5 0 0 1 20 7V14A5 5 0 0 1 10 14Z M6 13Q6 22 15 22Q24 22 24 13 M15 22V27M10 27H20',office:'M4 5H25V26H4Z M12 5V15H4 M17 26V15H25 M8 10H9M21 21H22'}[k]
+ return `<svg class="ico" viewBox="0 0 30 30" aria-hidden="true"><path d="${p}" stroke="#116f93" stroke-width="2.1" fill="#c8eeff" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+}
+const brand='<div class="brand"><i></i>IT SHIFT <b>PRO</b></div>'
+const data={
+ 2:['«У меня всё пропало!»','Антон · логистика','10:04','Кабинет 214','Уточнить заявку','Найдите ПК Антона. Уточните, что и когда перестало работать, кого это затронуло. Передайте факты в заявку.','Сопоставьте наклейку на корпусе с записью в реестре. После переезда столы и компьютеры могли поменяться местами.',['Диалог','Кабинет','Реестр','Заявка'],['msg','office','pc','doc']],
+ 3:['Компьютер работает, а экран чёрный','Антон · логистика','10:17','Кабинет 214','Вернуть изображение','Верните изображение на оба экрана NG-024. У Антона открыт черновик заказа. Работайте без перезагрузки.','Сравните питание, разъёмы и вход монитора. Проверьте результат у Антона.',['Мониторы','Кабели','Документы','Проверка'],['pc','wire','doc','msg']],
+ 4:['До звонка пять минут. Где звук?','Елена · продажи','11:55','Переговорная','Настроить звук','Помогите Елене услышать тест в гарнитуре. Динамики должны молчать, а микрофон — работать. Оформите результат.','Сначала проверьте, где выбран выход. Приложение может использовать собственные настройки.',['Звук','Встреча','Проверка','Отчёт'],['sound','head','msg','doc']]
+}[N]
+const [title,who,clock,place,task,goal,tip,tools,icons]=data
+const ticket='NG-01'+N
+let where=location.hash==='#demo'?1:0,tab=0,variant=0,s,q=0,tr,playing=false,timer,exam=0
+function reset(v){
+ variant=v;q=0;tab=0
+ s={asked:[],selected:-1,place:-1,asset:'',sym:'',when:'',scope:'',power:[true,true],plug:[true,!v],source:['DP',v?'HDMI':'DP'],monitor:1,side:1,confirm:false,saved:false,system:v?1:0,app:v?1:0,mic:1,vol:45,test:-1,checkedMic:false,why:'',action:'',check:''}
+}
+function qa(){
+ if(N===2)return [['Заявка','После переезда у меня всё пропало! Через полчаса нужно отправить заказ.'],['Что видно на экранах?','На первом открыт заказ, на втором экран чёрный. Ещё вчера оба показывали рабочий стол.'],['Когда заметили?','Сегодня утром, когда сел работать на новом месте. Вчера в старом кабинете всё работало.'],['А у соседей?','Ирина за соседним столом работает как обычно. У неё оба экрана показывают.'],['Где ваш стол?',variant?'Сейчас сижу у двери, справа. Соседка — у окна.':'У окна, слева. Стол справа, у двери, занимает Ирина.']]
+ if(N===3)return [['Заявка','Второй экран тёмный. Первый работает, только заказ я ещё не сохранил.'],['Что пишет монитор?','Когда трогаю кнопку меню, вижу «Нет сигнала». Индикатор горит.'],['Можно перезагрузить?','Лучше не надо. В заказе есть свежие правки. Сохраните черновик и проверьте второй экран.']]
+ return [['Заявка','Надела гарнитуру, но собеседника слышит вся переговорная. Можно быстро проверить до встречи?'],['Вас слышат?', 'Да, меня слышно через микрофон гарнитуры. Наушники молчат.'],['Какая программа?', 'Звонок в «Встрече». В Windows вижу и динамики, и USB-гарнитуру. Тестовый вызов можно сделать прямо сейчас.']]
+}
+function chat(){
+ const a=qa()
+ return `<div class="chat" aria-live="polite"><time>${clock}</time><b>${who}</b><p>«${a[q][1]}»</p></div><div class="btns">${a.map(([name],i)=>btn((i&&s.asked.includes(i)?'✓ ':'')+name,'ask('+i+')',q===i?'active':'')).join('')}</div>`
+}
+function ask(i){q=i;if(i&&!s.asked.includes(i))s.asked.push(i);render()}
+function go(i){stop();closeBox();where=i;render();scrollTo(0,0)}
+function render(){
+ $('app').innerHTML=(where===2?'':`<header><div class="bar">${brand}<nav>${['Ситуация','Тренировка','Рабочее место'].map((t,i)=>btn('<small>0'+(i+1)+'</small>'+t,'go('+i+')',i===where?'active':'')).join('')}</nav></div></header>`)+(where===0?overview():where===1?training():desk())
+}
+function overview(){
+ return `<main><div class="case"><div class="stack"><div class="kicker">${ticket} · ${place}</div><h1>${title}</h1>${chat()}</div><div class="scene"><img src="scene.png" alt="${['','', 'Антон и инженер возле двух похожих рабочих мест','Инженер осматривает второй монитор вместе с Дмитрием','Елена в гарнитуре и инженер у компьютера'][N]}"></div></div>
+ <div class="brief card pad"><div><h3>Ваша задача</h3><p>${goal}</p></div><div><h3>Подсказка Дмитрия</h3><p>${tip}</p></div><div class="stack">${btn('К тренировке →','go(1)','primary')}${btn('Сразу к заявке','go(2)')}</div></div></main>`
+}
+function desk(){
+ return `<div class="deskbar">${brand}${btn('<small>'+ticket+'</small>'+task+' ⌄','ticketMenu()')}<div class="row">${btn('Задание','detailsBox()')}${btn('Помощь','help()')}${btn('Сдать работу','submitWork()','submit')}</div></div>
+ <div class="wall"><div class="window"><div class="cap">${icon(icons[tab])} ${tools[tab]} &nbsp; / &nbsp; ${place}</div><div class="canvas">${[null,null,office,video,sound][N]()}</div></div></div>
+ <div class="dock">${tools.map((t,i)=>btn(icon(icons[i])+t,'switchTo('+i+')',i===tab?'active':'')).join('')}</div>`
+}
+function switchTo(i){tab=i;go(2)}
+function detailsBox(){box(ticket+' · '+task,`<p>${goal}</p><p>${who} · ${clock}</p>${btn('Открыть переписку','go(0)')}${btn('К работе','closeBox()','primary')}`)}
+function ticketMenu(){box(ticket+' · '+task,`<p>${goal}</p>${btn('Ситуация','go(0)')}${btn('Тренировка','go(1)')}${btn('Сбросить попытку','warnReset(variant)')}${btn('Другой вариант','warnReset(1-variant)')}`)}
+function warnReset(v){box('Начать заново?',`<p>Только текущая заявка будет сброшена. Тренировка сохранится.</p>${btn('Начать заново','reset('+v+');go(0)','primary')}${btn('Отмена','closeBox()')}`)}
+function help(){
+ const texts={2:['Уточните четыре детали через «Диалог». Нажмите на корпус в «Кабинете», затем сверьте белую наклейку с реестром.','Номер с меткой NG относится к имуществу компании, S/N — серийный номер изготовителя. В реестре откройте нужную строку и выберите компьютер. В заявке укажите факты со слов Антона.'],
+ 3:['В «Документах» сохраните черновик. Уточните, показывает ли второй экран своё меню. Сравните подключённый кабель и выбранный вход.','Выберите экран 2 в «Кабелях». Для него нужен HDMI. Если штекер отошёл, вставьте его. В меню второго монитора выберите HDMI. Не нарушайте работу первого. Получите подтверждение.'],
+ 4:['В «Звуке» проверьте устройство вывода. Во «Встрече» посмотрите, какой динамик выбрала программа. Проведите проверку, затем заполните отчёт.','Если программа следует за системой, смените выход Windows. Если в самой программе закреплены динамики, выберите гарнитуру или исправный системный выход. Сохраните микрофон USB и повторите тест.']}
+ box('Дмитрий · помощь',`<p>${texts[N][0]}</p><details><summary>Показать ход решения</summary><p>${texts[N][1]}</p></details><p class="sub">Данные сохраняются при переходах внутри тренажёра. Обновление страницы начинает попытку заново.</p>${btn('К тренировке','go(1)')}${btn('Продолжить','closeBox()','primary')}`)}
+function field(name,k,options){return `<label class="field">${name}<select onchange="s.${k}=this.value;render()"><option value="">Выберите…</option>${options.map(([id,label])=>`<option value="${id}" ${s[k]===id?'selected':''}>${label}</option>`).join('')}</select></label>`}
+function result(items){
+ const ok=items.every(x=>x[0])
+ box(ok?(N===2?'Заявка передана Дмитрию':'Заявка закрыта'):'Проверка работы',`<div class="results">${items.map(([yes,t,h])=>`<div class="${yes?'green':'hint'}">${yes?'✓ '+t:'○ '+h}</div>`).join('')}</div>`+(ok?`<p>${[null,null,'Дмитрий знает, с каким ПК работать и что произошло. Причину предстоит выяснить в уроке 1.3.',variant?'Контакт HDMI восстановлен. Оба экрана работают, заказ сохранён.':'Видеосигнал поступал на HDMI, а монитор ждал его на DP. Теперь оба экрана работают.',variant?'Приложение использовало динамики независимо от Windows. Теперь Елена может начинать встречу.':'Приложение следовало за системным выходом. Теперь разговор слышит только Елена.'][N]}</p><b>Переходите к шагу 6 в Stepik.</b>${btn('Попробовать другой вариант','reset(1-variant);go(0)','primary')}`:'')+btn('Вернуться к рабочему месту','closeBox()'))
+}
+// Кабинет и инвентарные карточки
+const assetTag=(num)=>`<div class="asset"><small>NETWORKS GROUP</small><i></i><b>${num}</b></div>`
+function art(view,title,parts){return `<svg class="figure" viewBox="0 0 ${view}" role="img" aria-label="${title}" xmlns="http://www.w3.org/2000/svg"><title>${title}</title><defs><linearGradient id="glass" x2="1" y2=".6"><stop stop-color="#17729f"/><stop offset="1" stop-color="#1db194"/></linearGradient><linearGradient id="metal" x2=".2" y2="1"><stop stop-color="#48596b"/><stop offset="1" stop-color="#1a2431"/></linearGradient></defs>${parts}</svg>`}
+function computer(right=false){
+ return art('295 166','Стол с двумя экранами и системным блоком',`<rect width="295" height="166" fill="#dce8ee"/><path d="M10 0v92h275V0" fill="#b9dbe6"/><path d="M15 0v80h265V0" fill="#edf6fa"/><path fill="#ccdbe5" d="M79 0h8v90h-8zM196 0h8v90h-8z"/>
+ <path d="M0 94H295V166H0" fill="#caa37c"/><path d="M0 116H295V166H0" fill="#b99068"/>
+ <g transform="translate(${right?58:7} 0)">${[0,114].map(x=>`<g transform="translate(${x} 12)"><path d="M55 54v31m-24 0h48" stroke="#455566" stroke-width="8"/><rect width="110" y="5" height="64" rx="4" fill="url(#metal)"/><rect x="4" width="102" y="9" height="54" fill="#172332"/><path d="M51 61q0 23 23 31" fill="none" stroke="#132332" stroke-width="2"/></g>`).join('')}
+ <path fill="#556776" d="M60 113h95l6 19H52Z"/><path d="M64 118h84M61 123h90M67 128h73" stroke-dasharray="5 2" stroke="#192e3d" stroke-width="3"/><ellipse cx="176" cy="122" rx="7" ry="11" fill="#234"/>
+ </g><g transform="translate(${right?9:241} 33)"><rect width="43" height="84" rx="4" fill="url(#metal)"/><path d="M6 8H37M6 13H37M6 58H36M6 64H36M6 70H36" stroke="#0f1b24" stroke-width="3"/><circle cx="33" cy="40" r="3" fill="#9be5de"/><rect x="6" y="20" width="31" height="11" fill="white"/><rect x="2" y="16" width="39" height="19" fill="none" stroke="#ffb041" stroke-width="2"/></g>`)
+}
+function office(){
+ const machines=variant?['NG-027','NG-024']:['NG-024','NG-027']
+ const pick=s.place
+ if(!tab)return `<h2>Чат с Антоном</h2>${chat()}<div class="spread"><small>Уточнений: ${s.asked.length} из 4</small>${btn('Осмотреть кабинет →','switchTo(1)','blue')}</div>`
+ if(tab===1)return `<h2>План кабинета 214</h2><p>Откройте нужное рабочее место, чтобы прочитать маркировку на корпусе.</p><div class="room">${machines.map((m,i)=>btn(computer(i)+(i?'Стол B · дверь':'Стол A · окно'),'s.place='+i+';render()',pick===i?'chosen':'')).join('')}</div>
+ ${pick===-1?'<p class="panel">Выберите стол. Наклейки находятся на системных блоках.</p>':`<div class="panel spread">${assetTag(machines[pick])}<div class="mono">S/N: ${pick===variant?'W6A17':'W6A71'}<p class="sub">Системный блок · ${pick?'B':'A'}</p></div>${btn('Сверить с реестром','switchTo(2)','blue')}</div>`}`
+ if(tab===2)return `<h2>Учёт оборудования</h2><p>Кабинет 214 · партия «Май»</p><table class="sheet"><thead><tr><th>Номер</th><th>Сотрудник</th><th>Статус</th><th></th></tr></thead><tbody>${['NG-027','NG-024','NG-042'].map((m,i)=>`<tr class="${s.asset===m?'mark':''}"><td>${m}</td><td>${['Ирина','Антон','—'][i]}</td><td>${i===2?'Запас':'В работе'}</td><td>${btn(s.asset===m?'Выбран':'В заявку',"s.asset='"+m+"';render()")}</td></tr>`).join('')}</tbody></table>
+ <p class="sub">${pick<0?'Вы ещё не осмотрели рабочее место.':'Последняя осмотренная наклейка · '+machines[pick]}</p><div>${btn('Заполнить заявку →','switchTo(3)','blue')}</div>`
+ return `<h2>Карточка ${ticket} · Антон</h2><div class="spread panel"><b>Компьютер · ${s.asset||'не выбран'}</b>${btn('Изменить','switchTo(2)')}</div>
+ ${field('Что наблюдает сотрудник?','sym',[['one','Второй экран чёрный, первый работает'],['off','Оба экрана выключены'],['bad','Монитор сломан, нужно заменить'],['lost','Удалены все файлы']])}
+ ${field('Когда обнаружено?','when',[['old','До переезда'],['today','Сегодня после переезда'],['unknown','Неизвестно']])}
+ ${field('Масштаб по имеющимся данным','scope',[['all','Весь отдел'],['desk','Одно место, у соседки всё работает'],['two','У двух сотрудников']])}
+ <small>Передача инженеру · нажмите «Сдать работу» вверху.</small>`
+}
+// Мониторы и сигнальный тракт
+function monitor(x,name,power,ok,src){
+ return `<g transform="translate(${x} 8)"><rect x="121" y="155" width="44" height="31" fill="#4a6271"/><rect x="83" y="183" width="120" height="7" rx="3" fill="#243745"/><rect width="286" height="166" rx="8" fill="url(#metal)"/>
+ <rect x="7" y="7" width="272" height="145" rx="2" fill="${ok?'url(#glass)':'#0a1119'}"/>
+ ${ok?`<path d="M7 140Q90 50 155 125T279 44V152H7" fill="#6ec1d2" opacity=".6"/><rect x="30" y="25" width="215" height="99" rx="4" fill="white"/><rect x="30" y="25" width="215" height="24" rx="3" fill="#daecee"/>
+ <text x="44" y="43" font-size="16" fill="#173f50">${name}</text>${[0,1,2,3].map(i=>`<path d="M45 ${62+i*16}h182" stroke="#cddde3" stroke-width="6" stroke-dasharray="50,5,72,5,44,6"/>`).join('')}`:power?`<rect x="52" y="46" width="182" height="68" rx="6" stroke="#5d7786" fill="#213340"/><text x="143" y="75" fill="white" text-anchor="middle" font-size="22">Нет сигнала</text><text x="143" y="99" text-anchor="middle" fill="#9cd3ee" font-size="17">${src}</text>`:''}
+ <circle cx="267" cy="159" r="3.3" fill="${power?(ok?'#73ffcb':'#ffb757'):'#394751'}"/></g>`
+}
+function dual(){
+ return art('620 212','Экраны Антона',`<rect width="620" height="212" fill="#dfe9ef"/><rect y="181" width="620" height="31" fill="#ddbc93"/>${monitor(15,'Заказ  ·  628',s.power[0],okVideo(0),s.source[0])}${monitor(319,'Реестр',s.power[1],okVideo(1),s.source[1])}`)
+}
+function cable(kind,on){
+ const hd=kind==='HDMI'
+ const shape=hd?'M0 0H120V24L101 41H19L0 24Z':'M0 0H120V42H14L0 27Z'
+ return art('560 172',kind+(on?' подключён':' отсоединён'),`<rect width="560" height="172" fill="#e1eaf0"/><rect width="560" height="99" fill="url(#metal)"/>
+ <text x="20" y="32" fill="#edf6fa" font-size="19">${kind}</text>
+ <text x="535" y="32" fill="#b8dce2" font-size="17" text-anchor="end">${on?'Подключён':'Есть зазор'}</text>
+ <g transform="translate(220 13)"><path d="${shape}" stroke="#c5d0d5" stroke-width="6" fill="#0c1720"/><rect x="14" y="13" width="92" height="9" fill="#b48a52"/><path d="M16 17h90" stroke="#fdd67c" stroke-dasharray="3 4" stroke-width="6"/></g>
+ <g transform="translate(220 ${on?10:74})">${on?'':'<rect x="10" width="100" height="22" rx="2" fill="#9caebd" stroke="#45586a" stroke-width="3"/>'}
+ <path d="M60 70v100" stroke="#263949" stroke-width="26"/><rect x="-7" y="${on?0:18}" width="134" height="74" rx="8" fill="#1e303d" stroke="#627e91" stroke-width="2"/>
+ <text x="60" y="${on?33:51}" font-size="18" fill="#e1ecef" text-anchor="middle">${kind}</text><path d="M8 ${on?50:69}h103" stroke="#607a8d" stroke-width="12" stroke-dasharray="4 6"/></g>`)
+}
+const leads=['DP','HDMI']
+function okVideo(i){return s.power[i]&&s.plug[i]&&s.source[i]===leads[i]}
+function changeVideo(k,i,v){s[k][i]=v;s.confirm=false;s.askedFor=false;render()}
+function video(){
+ const m=s.monitor, i=s.side
+ const choose=(k,j)=>`<div class="row">${[0,1].map(n=>btn('Экран '+(n+1),'s.'+k+'='+n+';render()',j===n?'active':'')).join('')}</div>`
+ if(!tab)return `<div class="spread"><h2>Стол Антона · NG-024</h2>${choose('monitor',m)}</div>${dual()}
+ <div class="panel stack"><div class="spread"><b>Экран ${m+1} · ${s.power[m]?'Питание есть':'Выключен'}</b>${btn(s.power[m]?'Выключить':'Включить',`changeVideo('power',${m},${!s.power[m]})`)}</div>
+ ${s.power[m]?`<div class="row"><b>Вход (Source)</b>${['HDMI','DP'].map(k=>btn(k,`changeVideo('source',${m},'${k}')`,k===s.source[m]?'active':'')).join('')}</div>`:'<p>Экранное меню недоступно.</p>'}
+ <span>${!s.power[m]?'Индикатор погас':okVideo(m)?'Изображение есть':'Нет сигнала на входе '+s.source[m]}</span></div>
+ <div class="spread"><small>Заказ 628 · ${s.saved?'сохранён':'есть несохранённые изменения'}</small>${btn('Осмотреть кабель','s.side=s.monitor;switchTo(1)')}</div>`
+ if(tab===1)return `<div class="spread"><h2>Задняя панель</h2>${choose('side',i)}</div>${cable(leads[i],s.plug[i])}
+ <div class="spread"><b>Кабель ${leads[i]} · экран ${i+1}</b>${btn(s.plug[i]?'Отсоединить':'Вставить до упора',`changeVideo('plug',${i},${!s.plug[i]})`,'blue')}</div>
+ <p>${s.plug[i]?'Штекер сидит плотно.':'Штекер отошёл от разъёма.'} Со стороны ПК контакт есть. Кабель исправен.</p>
+ <div>${btn('К экрану '+(i+1),'s.monitor=s.side;switchTo(0)')}</div>`
+ if(tab===2)return `<h2>Черновик заказа 628</h2>${okVideo(0)?`<p>Антон разрешил сохранить текущий документ.</p><div class="panel"><b>Склад № 2 · 12 коробок</b><p>Поставка во вторник · уточнён адрес погрузки</p></div><div class="spread"><b>${s.saved?'Все изменения сохранены':'Есть несохранённые изменения'}</b>${btn('Сохранить черновик','s.saved=true;s.confirm=false;s.askedFor=false;render()','blue')}</div>`:'<p class="hint">На первом экране нет изображения. Восстановите его, чтобы работать с документом.</p>'}
+ <div>${btn('Перезагрузить ПК',"box('Перезапуск отменён','<p>Антон не согласовал перезагрузку. Сохраните работу и проверьте путь видеосигнала.</p>')")}</div>`
+ return `<h2>Проверка с сотрудником</h2>${dual()}<p>Попросите Антона перенести окно реестра на второй экран и проверить заказ на первом.</p>
+ ${btn('Уточнить у Антона','s.confirm=s.saved&&okVideo(0)&&okVideo(1);s.askedFor=true;render()','blue')}
+ ${s.askedFor?`<p class="${okVideo(0)&&okVideo(1)&&s.saved?'green':'hint'}">Антон · ${!okVideo(0)||!okVideo(1)?'Пока не вижу оба окна.':!s.saved?'Оба окна вижу. Сохраните, пожалуйста, заказ.':'Заказ сохранился. На втором экране вижу реестр. Спасибо!'}</p>`:''}`
+}
+
+// Звук и тестовый вызов. Стенд не обращается к микрофону устройства.
+const outputs=['Динамики · Realtek','Наушники · USB Headset']
+const route=()=>s.app===0?s.system:s.app-1
+function adjust(k,v){s[k]=v;s.test=-1;s.checkedMic=false;render()}
+function device(name,desc,ico,on,click){
+ return btn(icon(ico)+`<span>${name}<small>${desc}</small></span><span class="check">${on?'✓':''}</span>`,click,'device'+(on?' selected':''),'aria-pressed="'+on+'"')
+}
+function sound(){
+ if(!tab)return `<h2>Система &nbsp; › &nbsp; Звук</h2><b>Вывод · куда воспроизводить звук</b><div class="list">
+ ${outputs.map((n,i)=>device(n,s.system===i?'По умолчанию':'Готово',i?'head':'sound',s.system===i,`adjust('system',${i})`)).join('')}</div>
+ <label class="row">Громкость <input aria-label="Громкость" type="range" min="0" max="100" value="${s.vol}" oninput="s.vol=+this.value;s.test=-1;$('vol').textContent=this.value+'%'" style="accent-color:#086ca7"><span id="vol">${s.vol}%</span></label>
+ <b>Ввод · микрофон</b>
+ <div class="list">${['Встроенный микрофон','Микрофон · USB Headset'].map((n,i)=>device(n,s.mic===i?'Выбран':'Доступен','mic',s.mic===i,`adjust('mic',${i})`)).join('')}</div>`
+ if(tab===1)return `<h2>Встреча &nbsp; › &nbsp; Аудио</h2><p>Планёрка отдела продаж · 12:00</p>
+ <label class="field">Динамик<select onchange="adjust('app',+this.value)">${['Как в системе',...outputs].map((t,i)=>`<option value="${i}" ${i===s.app?'selected':''}>${t}</option>`).join('')}</select></label>
+ <div class="panel"><div class="row">${icon(route()?'head':'sound')}<b>${outputs[route()]}</b></div><p>${s.app?'Приложение использует заданный выход.':'Приложение следует за выбором Windows.'}</p></div>
+ <p>Микрофон · ${s.mic?'USB Headset':'встроенный'}</p>${btn('Проверить до встречи','switchTo(2)','blue')}`
+ if(tab===2)return `<h2>Тестовый звонок</h2><p>Это симуляция. Сигнал и голос Елены отображаются на индикаторах. Доступ к вашему микрофону не требуется.</p>
+ <div class="row">${btn('Воспроизвести сигнал','s.test=s.vol?route():2;render()','blue')}${btn('Проверить микрофон','s.checkedMic=true;render()')}</div>
+ ${[0,1,2].map((i)=>`<div class="panel stack"><b>${[...outputs,'Микрофон гарнитуры'][i]}</b><div class="meter">${(i<2?s.test===i:s.checkedMic&&s.mic)?'<i></i>':''}</div><span>${i===2?(s.checkedMic?(s.mic?'Голос Елены слышен':'Выбран другой микрофон'):'Ожидает проверки'):s.test===-1?'Ожидает проверки':s.test===i?'Сигнал слышен':'Тишина'}</span></div>`).join('')}
+ ${s.test!==-1?`<p class="green"><b>Елена</b> · ${['Слышно всей комнате!','Слышу в гарнитуре. В комнате тихо.','Сигнала нет. Проверьте громкость.'][s.test]}</p>`:''}`
+ return `<h2>Закрытие заявки ${ticket}</h2><div class="panel">До начала работы · Windows — ${outputs[variant]}. Встреча — ${variant?'динамики Realtek':'как в системе'}.</div>
+ ${field('Причина','why',[['sys','Windows выводила звук на колонки'],['app','В приложении были выбраны колонки'],['mic','Неисправность микрофона']])}
+ ${field('Итоговая настройка','action',[['auto','Приложение следует за Windows, выход USB'],['fixed','В приложении явно выбраны наушники USB'],['mute','Выключена громкость']])}
+ ${field('Результат проверки','check',[['ok','Елена слышит в наушниках, колонки молчат, микрофон работает'],['off','Индикатор громкости на нуле'],['select','Вижу гарнитуру в списке устройств']])}
+ <small>Перед сдачей проведите оба теста с итоговыми настройками.</small>`
+}
+function submitWork(){
+ if(N===2)return result([[s.asked.length===4,'Опрос завершён','В диалоге уточните симптом, время, масштаб и место.'],[s.place===variant,'Место подтверждено','Осмотрите стол, который назвал Антон.'],[s.asset==='NG-024','Найден нужный ПК','Сверьте номер на корпусе с реестром и выберите ПК.'],[s.sym==='one'&&s.when==='today'&&s.scope==='desk','В заявке зафиксированы факты','Сверьте три поля заявки с ответами Антона. Диагноз пока не установлен.']])
+ if(N===3)return result([[s.saved,'Черновик сохранён','Сохраните заказ в «Документах».'],[okVideo(0),'Первый экран работает','Восстановите изображение на экране 1.'],[okVideo(1),'Второй экран работает','На втором экране проверьте питание, кабель и вход.'],[s.confirm&&s.saved&&okVideo(0)&&okVideo(1),'Антон подтвердил результат','Откройте «Проверку» после сохранения и настройки экранов.']])
+ return result([[route()===1&&s.vol>0&&s.test===1,'Гарнитура воспроизводит сигнал, колонки молчат','Проверьте выход в системе и программе. Повторите тест сигнала.'],[s.checkedMic&&s.mic,'Микрофон гарнитуры проверен','Выберите и проверьте микрофон гарнитуры.'],[s.why===(variant?'app':'sys')&&s.action===(s.app===0?'auto':'fixed')&&s.check==='ok','Заполнен отчёт','Сравните начальные и итоговые параметры, запишите причину, настройку и результат проверки.']])
+}
+// Отдельная модель для показа и разминки
+function resetTrain(j=0){stop();tr={j,step:0,pick:-1,input:j?'HDMI':'DP',out:j?1:0,ok:false,note:'',tested:false}}
+function stop(){playing=false;clearTimeout(timer)}
+function trainDone(){return tr.ok}
+function trainChoose(i){
+ stop()
+ if(N===2){
+  tr.pick=i
+  tr.ok=i===(tr.j?0:1)
+  tr.note=tr.ok?'Инвентарный номер совпал целиком. Теперь можно открыть карточку именно этого ПК.':'Сравните последние три цифры. Номер производителя S/N здесь не подходит.'
+ }else if(N===3){
+  tr.input=i?'HDMI':'DP'
+  tr.ok=tr.input===(tr.j?'DP':'HDMI')
+  tr.note=tr.ok?'Изображение появилось. Источник сигнала совпал с подключённым кабелем.':'На этом входе сигнала нет. Сравните надпись у кабеля и пункт меню.'
+ }else{
+  tr.out=i;tr.tested=false;tr.ok=false;tr.note='Теперь воспроизведите тестовый сигнал.'
+ }
+ tr.step=tr.ok?3:2;render()
+}
+function tryTone(){stop();tr.tested=true;tr.ok=tr.out===(tr.j?0:1);tr.step=tr.ok?3:2;tr.note=tr.ok?'Выбрано нужное устройство. Индикатор подтверждает результат.':'Сигнал пошёл в другое устройство. Сверьте выход с задачей.';render()}
+function advance(){
+ const was=playing
+ tr.step++
+ if(tr.step===2&&N===4)tr.out=tr.j?0:1
+ if(tr.step>=3){
+  if(N===4)tryTone()
+  else trainChoose(tr.j?0:1)
+  return
+ }
+ render();if(was)timer=setTimeout(advance,5300)
+}
+function play(){
+ if(playing){stop();render();return}
+ if(tr.ok||tr.note)resetTrain(tr.j)
+ playing=true;render();timer=setTimeout(advance,4300)
+}
+function training(){
+ const {j,step,pick,input,out,ok}=tr
+ const code=j?'NG-081':'NG-018', cableName=j?'DP':'HDMI',target=j?'динамики для всей группы':'гарнитуру для личного звонка'
+ const [heading,mission,steps]={
+  2:['Найдите ПК по наклейке','Склад · выберите в реестре компьютер, который стоит перед вами.',['На наклейках два номера. В реестре ищем инвентарный номер компании.','На белой наклейке под штрихкодом виден '+code+'. Сверяем буквы и все три цифры.','Выбираем строку '+code+'. Две последние цифры легко перепутать.']],
+  3:['Верните сигнал на учебный экран','Кабель подключён плотно. Выберите вход, на котором монитор получит изображение.',['Откройте меню монитора. Раз оно видно, питание есть.','Смотрите на кабель. Штекер вставлен в '+cableName+'. При другом выборе монитор ждёт сигнал на пустом входе.','В меню Source выбираем '+cableName+'. Сразу проверьте, появился ли рабочий стол.']],
+  4:['Направьте звук','Выберите '+target+' и проверьте сигнал.',['Учебный плеер использует выход Windows. Ввод менять не нужно.','Наушники USB передают звук одному человеку. Динамики Realtek будут слышны всем в комнате.','Выбран выход «'+outputs[j?0:1]+'». Проверим, куда пришёл сигнал.']]
+ }[N]
+ let view
+ if(N===2)view=`<div class="panel spread"><div>Корпус · склад<p class="mono">S/N: AZ-1805</p></div>${assetTag(code)}</div><h3>Реестр оборудования</h3><div class="list">${['NG-081','NG-018','NG-180'].map((v,i)=>device(v,'Системный блок · склад','pc',pick===i,'trainChoose('+i+')')).join('')}</div>`
+ if(N===3)view=`<div class="split"><div>${art('312 209','Учебный монитор',monitor(13,'Учебный ПК',true,input===cableName,input))}</div><div class="stack"><b>Кабель · вид сзади</b>${cable(cableName,true)}<div class="row"><b>Source</b>${['DP','HDMI'].map((x,i)=>btn(x,'trainChoose('+i+')',input===x?'active':'')).join('')}</div></div></div>`
+ if(N===4)view=`<h3>Учебный плеер · выход Windows</h3>${outputs.map((n,i)=>device(n,tr.tested?(i===out?'Звучит':'Тишина'):(i===out?'Выбрано':'Готово'),i?'head':'sound',i===out,'trainChoose('+i+')')+`<div class="meter">${tr.tested&&out===i?'<i></i>':''}</div>`).join('')}<div>${btn('Проверить сигнал','tryTone()','blue')}</div>`
+ return `<main class="training"><div class="stack"><span class="kicker">Стенд Дмитрия · ${j?'Б':'А'} · отдельно от заявки</span><h2>${heading}</h2><p>${mission}</p></div>
+ <div class="card trainer"><div class="trainbar spread"><b>${ok?'Готово':playing?'Идёт показ':'Попробуйте сами'}</b><div class="btns">
+ ${btn(playing?'Ⅱ Остановить':'▷ Показать','play()')}${btn('Другая задача','resetTrain(1-tr.j);render()')}</div></div>
+ <div class="progress"><i style="width:${(step+1)*25}%"></i></div><div class="trainbody stack">${view}</div>
+ <div class="trainfoot" aria-live="polite"><p><b>Дмитрий</b> &nbsp; ${tr.note||steps[step]}</p><div class="spread">
+ ${ok?btn('Повторить','resetTrain(tr.j);render()'):btn(step<2?'Следующий шаг →':'Показать результат',"stop();tr.note='';advance()")}
+ ${btn('К заявке →','go(2)','primary')}</div></div></div>
+ <p class="sub" style="margin-top:11px">Нажмите «Показать» для автоматической демонстрации. Остановите её в любой момент и продолжайте сами.</p></main>`
+}
+reset(0);resetTrain();render()
+</script></body></html>
